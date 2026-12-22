@@ -150,7 +150,7 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
       Y+=m.an*m.an*3;if(nay)lo=1;lo*=1-m.an;if(m.g.visible&&m.lo-lo>.08&&m.lo>.05&&(dangMo||m.an>.02)){m.tich+=(m.lo-lo)*dt*300;const k=m.tich|0;if(k){m.tich-=k;phun(m,k)}}m.lo+=(lo-m.lo)*e(2.6);m.u.uLo.value=m.lo;sg*=1-m.an;m.sg+=(sg-m.sg)*e(7);
       m.g.visible=m.an<.97&&(w>.02||(d>-1&&d<3.2)||nay);
       m.g.position.set(X,Y,Z);m.g.rotation.set(rx,ry,0);m.g.scale.setScalar(tl*m.to);
-      const mo=w>.02&&!dangMo&&x<.01?1:(nay?1:(1-mem((d-1.15)/.8)*(1-w))*(1-mem(x*2-1)));m.u.uGl.value.set(.8-m.nx*1.5+mx*.3,.03+m.gn*.2);m.mat.opacity=mo;m.mep.opacity=mo*mem(m.lo*1.4-.4);if(mo<.01)m.g.visible=false;
+      const mo=w>.02&&!dangMo&&x<.01?1:(nay?1:(1-mem((d-1.15)/.8)*(1-w))*(1-mem(x*2-1)));m.u.uGl.value.set(.8-m.nx*1.5+mx*.3,(.03+m.gn*.2)*(1-x*.85));m.mat.opacity=mo;m.mep.opacity=mo*mem(m.lo*1.4-.4);if(mo<.01)m.g.visible=false;
       m.soi.visible=m.g.visible&&w<.9;m.soi.position.set(X,2*SAN-Y,Z);m.soi.rotation.set(-rx,ry,0);m.soi.scale.set(tl,-tl,tl);
       m.mat.color.setScalar(m.sg);m.mep.color.set("#5a1a20").multiplyScalar(.3+m.sg*.7);
     });
@@ -178,7 +178,8 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
         const l=Math.min(...o.map(v=>v[0])),t=Math.min(...o.map(v=>v[1]));el.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(...o.map(v=>v[0]))-l}px;height:${Math.max(...o.map(v=>v[1]))-t}px`;ch.style.opacity=mem(w*3-2)}
       else{if(coTuong)el.style.cssText="";ch.style.opacity=kep(1.15-Math.abs(j+1-dich)*2.6)*mem(1-w*2)}});
     coTuong=TT.tuong;$("#vao").style.opacity=kep(1-dich*4);
-    if(dangMo)CT.querySelectorAll(".cham").forEach(b=>{const c=M.t.tiet[b.dataset.k];q.set((c.x/100-.5)*M.w,(.5-c.y/100)*M.h,.05);M.m.localToWorld(q).project(cam);b.style.left=(q.x+1)/2*innerWidth+"px";b.style.top=(1-q.y)/2*innerHeight+"px"});
+    if(dangMo){const chieu=(x,y)=>{q.set(x*M.w,y*M.h,.05);M.m.localToWorld(q).project(cam);return[(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]},g=[chieu(-.5,.5),chieu(.5,-.5)];
+      if(M.g.visible)xepMuiTen(M.t.tiet.map(c=>chieu(c.x/100-.5,.5-c.y/100)),[g[0][0],g[0][1],g[1][0],g[1][1]])}
   });
 })().catch(e=>console.warn(e)).then(async()=>{ // bản phẳng: chờ ảnh giải mã xong rồi mở
   if(H.classList.contains("co-3d"))return;

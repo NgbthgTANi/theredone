@@ -42,16 +42,35 @@ function tuong(bat){TT.tuong=bat;H.classList.toggle("tuong",bat);const n=$("#nut
 
 function mo(i){
   i=(i+TT.ds.length)%TT.ds.length; const t=TT.ds[i]; TT.mo=t.id; TT.cham=-1;
-  const nut=t.tiet.map((x,k)=>`<button class="cham" data-k="${k}" style="left:${x.x}%;top:${x.y}%" aria-label="Chi tiết ${k+1}">${k+1}</button>`).join("");
-  CT.innerHTML=`<button class="dong">Đóng</button><div class="ct-anh"><div class="khung">${anh(t)}${nut}</div></div><div class="ct-chu"><h2 id="ct-ten">${esc(t.ten)}</h2><p><em>${esc(t.credit)}</em></p><ol>${t.tiet.map((x,k)=>`<li><button data-k="${k}" aria-pressed="false">${esc(x.chu)}</button></li>`).join("")}</ol><p class="ct-di"><button data-b="-1">← Trước</button><button data-b="1">Sau →</button></p></div>`;
+  const nut=t.tiet.map((x,k)=>`<button class="cham" data-k="${k}" style="--k:${k}" aria-label="Chi tiết ${k+1}">${k+1}</button>`).join("");
+  const mui=`<svg class="mui" aria-hidden="true">${t.tiet.map((x,k)=>`<g data-k="${k}" style="--k:${k}"><path class="vien"/><path class="net"/></g>`).join("")}</svg>`;
+  CT.innerHTML=`<button class="dong">Đóng</button><div class="ct-anh"><div class="khung">${anh(t)}</div>${mui}${nut}</div><div class="ct-chu"><h2 id="ct-ten">${esc(t.ten)}</h2><p><em>${esc(t.credit)}</em></p><ol>${t.tiet.map((x,k)=>`<li><button data-k="${k}" aria-pressed="false">${esc(x.chu)}</button></li>`).join("")}</ol><p class="ct-di"><button data-b="-1">← Trước</button><button data-b="1">Sau →</button></p></div>`;
   giaiMa(CT.querySelector("#ct-ten"));
-  if(!CT.open){CT.showModal();H.classList.add("dang-mo")}
+  if(!CT.open){CT.showModal();H.classList.add("dang-mo");requestAnimationFrame(theoPhang)}
   CT.scrollTop=0; if(!TT.tuong)den(i+1);
 }
 function soi(k){ // bấm lần nữa vào chi tiết đang soi thì lùi ra
   TT.cham=TT.cham==k?-1:k; const x=TRANH[TT.mo].tiet[TT.cham],f=CT.querySelector(".khung");
-  f.style.transformOrigin=x?`${x.x}% ${x.y}%`:""; f.classList.toggle("gan",!!x);
+  f.style.transformOrigin=x?`${x.x}% ${x.y}%`:""; f.classList.toggle("gan",!!x);CT.querySelector(".ct-anh").classList.toggle("dang-soi",!!x);
   CT.querySelectorAll("[data-k]").forEach(b=>{const c=b.dataset.k==TT.cham;b.classList.toggle("dang",c);if(b.hasAttribute("aria-pressed"))b.setAttribute("aria-pressed",c)})}
+// Xếp mũi tên: diem là vị trí từng chi tiết, tranh là khung [trái, trên, phải, dưới], đều tính bằng px trên màn hình
+function xepMuiTen(diem,tranh){
+  const vung=CT.querySelector(".ct-anh"),v=vung.getBoundingClientRect(),t=TRANH[TT.mo],so=[...vung.querySelectorAll(".cham")],g=[...vung.querySelectorAll(".mui g")];
+  const kep=(x,a,b)=>Math.max(a,Math.min(b,x)),L=diem.map(([x,y],k)=>({k,x:x-v.left,y:y-v.top,trai:t.tiet[k].x<50}));
+  for(const ben of[true,false]){const ds=L.filter(o=>o.trai==ben).sort((a,b)=>a.y-b.y); // mỗi chi tiết ra mép gần nó nhất
+    let duoi=-1e9;for(const o of ds)duoi=o.ny=Math.max(kep(o.y-30,26,v.height-26),duoi+46);
+    let tren=v.height-22;for(const o of ds.reverse())tren=(o.ny=Math.min(o.ny,tren))-46;
+    for(const o of ds)o.nx=ben?kep(tranh[0]-v.left-34,22,v.width-22):kep(tranh[2]-v.left+34,22,v.width-22)}
+  for(const o of L){const b=so[o.k];if(!b)continue;b.style.transform=`translate(${o.nx}px,${o.ny}px)`;
+    const h=o.trai?1:-1,x0=o.nx+h*17,y0=o.ny,x1=o.x-h*5,y1=o.y,cx=x0+(x1-x0)*.55,cy=y0,goc=Math.atan2(y1-cy,x1-cx),c=d=>`${(x1-Math.cos(goc+d)*11).toFixed(1)} ${(y1-Math.sin(goc+d)*11).toFixed(1)}`;
+    const d=`M${x0.toFixed(1)} ${y0.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}M${c(.45)}L${x1.toFixed(1)} ${y1.toFixed(1)}L${c(-.45)}`;
+    for(const p of g[o.k].children)p.setAttribute("d",d)}}
+function theoPhang(){ // bản phẳng tự tính vị trí từ ảnh, bản 3D do khong-gian.js gọi
+  if(!CT.open)return;
+  if(!H.classList.contains("co-3d")){const r=(CT.querySelector(".khung img")||CT.querySelector(".khung .anh")).getBoundingClientRect();
+    if(r.width)xepMuiTen(TRANH[TT.mo].tiet.map(c=>[r.left+c.x/100*r.width,r.top+c.y/100*r.height]),[r.left,r.top,r.right,r.bottom])}
+  requestAnimationFrame(theoPhang)}
+for(const[ten,co]of[["pointerover",1],["pointerout",0]])CT.addEventListener(ten,e=>{const b=e.target.closest("button[data-k]");if(b)CT.querySelector(`.mui g[data-k="${b.dataset.k}"]`)?.classList.toggle("re",!!co)});
 const viTriMo=()=>TT.ds.findIndex(t=>t.id==TT.mo);
 
 $("#mau").innerHTML=Object.entries(MAU).map(([k,[ten,c]])=>`<button data-mau="${k}" aria-label="${ten}" title="${ten}" aria-pressed="false"><i style="background:${c}"></i></button>`).join("");
