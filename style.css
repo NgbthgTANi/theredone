@@ -99,7 +99,7 @@ html:not(.co-3d) .hien .anh{animation:hienAnh 1s cubic-bezier(.2,.8,.2,1) both}
 /* Màn chờ. cho.js vẽ bằng WebGL (.co-gl); phần .nhat-thuc là bản thay thế khi không có WebGL.
    --p là quãng đường hai bên đã đi (0 đến 1), va nhau xong thì có .toan-phan và giữ nguyên */
 @property --r{syntax:"<length>";inherits:false;initial-value:0px}
-.dang-cho{overflow:hidden}
+.dang-cho{overflow:hidden}.dang-lao body>:not(#cho){display:none!important} /* chưa va xong thì chưa dựng trang phía sau, để chuyển động không khựng */
 #cho{--r:0px;--p:0;--d:min(44vw,38vh,300px);position:fixed;inset:0;z-index:20;overflow:hidden;background:#0b0707;animation:bo-cho 0s 30s forwards}
 #cho canvas{position:absolute;inset:0;width:100%;height:100%}.co-gl .nhat-thuc{display:none}
 .nhat-thuc{--x:calc((1 - var(--p))*(50vw + var(--d)*.55))}
