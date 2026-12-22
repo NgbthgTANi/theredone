@@ -1,7 +1,7 @@
 /* Tranh mẫu vẽ bằng code (không phải ảnh AI), chỉ để xem thử bố cục và hiệu ứng.
    Khi có tác phẩm thật: điền img trong du-lieu.js, tranh mẫu của mục đó tự bỏ. Xóa hẳn file này cũng được. */
 const TRANH_MAU=(async()=>{
-  await TRANH_SAN; // đã đăng tác phẩm thật thì không cần vẽ mẫu
+  await CHO.sang;await TRANH_SAN; // đã đăng tác phẩm thật thì không cần vẽ mẫu
   await PHONG;await Promise.race([Promise.all(['500 100px "Cormorant"','600 100px "Cormorant"','italic 500 100px "Cormorant"','italic 40px "EB Garamond"','40px "EB Garamond"'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(x=>setTimeout(x,2500))]);
   const TUA='"Cormorant","Palatino Linotype","Times New Roman",serif',THAN='"EB Garamond","Palatino Linotype","Times New Roman",serif',KEM="#f1e6e0",MUC="#171112";
   const ngau=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296; // ngẫu nhiên nhưng lần nào vẽ cũng giống nhau

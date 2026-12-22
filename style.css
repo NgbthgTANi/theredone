@@ -97,26 +97,24 @@ html:not(.co-3d) .hien .anh{animation:hienAnh 1s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.o-tim,.o-tim *,.hien *,.khong-thay{animation:none!important;transition:none!important}}
 
 /* Màn chờ. cho.js vẽ bằng WebGL (.co-gl); phần .nhat-thuc là bản thay thế khi không có WebGL.
-   --p là phần đã tải (0 đến 1): hai bên lại gần nhau theo số này, tải đủ (.toan-phan) thì chạm */
+   --p là quãng đường hai bên đã đi (0 đến 1), va nhau xong thì có .toan-phan và giữ nguyên */
 @property --r{syntax:"<length>";inherits:false;initial-value:0px}
 .dang-cho{overflow:hidden}
 #cho{--r:0px;--p:0;--d:min(44vw,38vh,300px);position:fixed;inset:0;z-index:20;overflow:hidden;background:#0b0707;animation:bo-cho 0s 30s forwards}
 #cho canvas{position:absolute;inset:0;width:100%;height:100%}.co-gl .nhat-thuc{display:none}
-.nhat-thuc{--x:calc((1 - var(--p))*34vw + var(--d)*.5)}
+.nhat-thuc{--x:calc((1 - var(--p))*(50vw + var(--d)*.55))}
 .nhat-thuc,.nhat-thuc i{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);translate:-50% -50%;border-radius:50%}
 .nhat-thuc .quang{width:calc(var(--d)*3.4);height:calc(var(--d)*3.4);background:radial-gradient(closest-side,#e0301f 24%,#a3121d99 38%,#5a0c1244 62%,#5a0c1200);opacity:calc(var(--p)*.22)}
 .nhat-thuc .tia{width:calc(var(--d)*3);height:calc(var(--d)*3);opacity:0;filter:blur(5px);background:radial-gradient(closest-side,#ffd9c4 32%,#ff6a55b0 42%,#c81e2b55 62%,#c81e2b00 96%);
   -webkit-mask:conic-gradient(#000d 0,#0007 19deg,#000c 34deg,#0008 47deg,#000 78deg,#0007 101deg,#000b 113deg,#0006 150deg,#000e 171deg,#0009 182deg,#000c 204deg,#0006 238deg,#000 262deg,#0008 281deg,#000b 296deg,#0006 331deg,#000d 360deg);mask:conic-gradient(#000d 0,#0007 19deg,#000c 34deg,#0008 47deg,#000 78deg,#0007 101deg,#000b 113deg,#0006 150deg,#000e 171deg,#0009 182deg,#000c 204deg,#0006 238deg,#000 262deg,#0008 281deg,#000b 296deg,#0006 331deg,#000d 360deg);animation:xoay 90s linear infinite}
 .nhat-thuc .mat-troi{background:radial-gradient(circle,#ffb489,#f2563c 45%,#c81e2b 82%,#8d0f18);box-shadow:0 0 calc(var(--d)*.12) #ff5a3c;transform:translateX(calc(var(--x)*-1))}
 .nhat-thuc .mat-trang{width:calc(var(--d)*1.015);height:calc(var(--d)*1.015);background:radial-gradient(circle at 60% 40%,#120b0b,#070404 70%);transform:translateX(var(--x))}
-.toan-phan :is(.mat-troi,.mat-trang){transform:none;transition:transform .42s cubic-bezier(.6,0,1,.6)}
 .nhat-thuc .kim-cuong{width:calc(var(--d)*.5);height:calc(var(--d)*.5);margin:calc(var(--d)*-.355) 0 0 calc(var(--d)*.355);background:radial-gradient(closest-side,#fff 7%,#ffe2cf99 16%,#ff6a5544 42%,#ff6a5500);opacity:0;scale:.2}
-.toan-phan .tia{opacity:1;scale:1.12;transition:opacity .4s .4s,scale 1.6s .4s cubic-bezier(.2,.7,.2,1)}
+.toan-phan .tia{opacity:1;scale:1.12;transition:opacity .25s,scale 1.6s cubic-bezier(.2,.7,.2,1)}
 .toan-phan .quang{opacity:.85;transition:opacity .5s}
-.toan-phan .kim-cuong{animation:loe .95s .42s ease-out both}
+.toan-phan .kim-cuong{animation:loe .95s ease-out both}
 .cho-chu{position:absolute;left:0;right:0;top:calc(50% + var(--d)*.8);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.cho-chu p{font-style:italic;font-size:20px;color:var(--mo)}
-.cho-chu b{display:inline-block;min-width:1.7em;font:500 24px/1 var(--tua);font-variant-numeric:lining-nums tabular-nums;color:var(--chu)}
+.cho-chu p{text-shadow:0 0 12px #0b0707,0 0 4px #0b0707;font-style:italic;font-size:20px;color:var(--mo)}
 .cho-chu button{padding:0 18px;border:1px solid #5a2226;background:#0b0707a0}.cho-chu button:hover{border-color:var(--chu)}
 #cho.mo{pointer-events:none;--r:130vmax;transition:--r 1.4s cubic-bezier(.65,0,.25,1);-webkit-mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + 18vmax));mask:radial-gradient(circle,#0000 var(--r),#000 calc(var(--r) + 18vmax))}
 #cho.mo .nhat-thuc{scale:1.5;transition:scale 1.4s cubic-bezier(.5,0,.3,1)}#cho.mo .cho-chu{opacity:0;transition:opacity .3s}

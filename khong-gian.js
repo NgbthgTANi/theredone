@@ -4,8 +4,9 @@
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const chu=PHONG.then(()=>Promise.race([Promise.all([document.fonts.load('500 200px "Cormorant"'),document.fonts.load('italic 30px "EB Garamond"')]).catch(()=>{}),new Promise(x=>setTimeout(x,2500))]));
   chu.then(()=>CHO.them(10));let T,r;
+  const BA="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js";document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"script",crossOrigin:"anonymous",href:BA}));
   try{
-    T=await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js");
+    await CHO.sang;T=await import(BA); // tải sẵn, nhưng chỉ chạy sau cú va để màn chờ không khựng
     r=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   }catch(e){return}
   CHO.them(30);await chu;await TRANH_MAU;CHO.them(20);
