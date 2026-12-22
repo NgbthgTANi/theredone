@@ -1,4 +1,4 @@
-/* Màn chờ lúc mở trang: mặt trời đỏ từ bên trái, mặt trăng từ bên phải lao một mạch vào nhau, bùng sáng thành nhật thực,
+/* Màn chờ lúc mở trang: mặt trời đỏ từ bên trái, mặt trăng từ bên phải trôi chậm vào nhau, từ từ che kín rồi sáng dần thành nhật thực,
    rồi giữ nguyên cảnh sáng đó tới khi tải xong thì trang mở ra từ giữa. Chuyển động chạy theo nhịp riêng, không theo % tải.
    Vẽ bằng WebGL thuần (không thư viện) để hiện ngay; máy không chạy được thì dùng bản CSS trong style.css.
    Các file khác gọi CHO.them(số) khi tải xong một phần (tổng 100) và CHO.xong() khi đã sẵn sàng.
@@ -13,16 +13,16 @@ float n3(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);vec2 c=texture2D(A,(
 float f3(vec3 q){return n3(q)*.53+n3(q*2.1+7.)*.28+n3(q*4.3+3.)*.19;}
 mat2 xoay(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){ // giống ảnh chụp nhật thực bằng phim: nền đen, chỉ đỏ thẫm và trắng ngà, không khói, không tia đều
-  vec2 u=(gl_FragCoord.xy-.5*K)/R;u.y-=.3;float hw=.5*K.x/R,D=7.,i=tau,no=step(1e-4,tau),px=1.4/R;
-  float x=(hw+1.2)*1.3*(1.-p),e=min(x/1.5,1.),z=.96*sqrt(max(0.,1.-e*e));
+  vec2 u=(gl_FragCoord.xy-.5*K)/R;u.y-=.3;u*=1.+.09*exp(-t*.3);float hw=.5*K.x/R,D=7.,i=tau,no=step(1e-4,tau),px=1.4/R;
+  float x=(hw+1.2)*1.06*(1.-p),e=min(x/1.5,1.),z=.96*sqrt(max(0.,1.-e*e));
   vec3 S=vec3(-x,-.07*x,-z-.3*x),M=vec3(x*.82,.07*x,z+.22*x);float rs=1.,rm=.86;
   vec3 ro=vec3(0,0,D),rd=normalize(vec3(u,-D)),qs=ro+rd*dot(S-ro,rd)-S,qm=ro+rd*dot(M-ro,rd)-M;
-  float ds=length(qs),dm=length(qm),r=length(u),kc=length(S-M),gan=smoothstep(4.6,1.9,kc),che=smoothstep(rm+px,rm-px,dm),mo=no*(1.-exp(-i*2.6));
+  float ds=length(qs),dm=length(qm),r=length(u),kc=length(S-M),gan=smoothstep(4.6,1.9,kc),che=smoothstep(rm+px,rm-px,dm),mo=no*(1.-exp(-i*1.25)),toi=smoothstep(1.7,.1,kc);
   vec3 col=vec3(.0065,.004,.0042),NGA=vec3(1.,.83,.74),DO=vec3(.78,.055,.05);
   vec2 q0=u*2.1+vec2(t*.012+p*.12,0.),o=floor(q0);float a0=h(o);vec2 c0=fract(q0)-.2-.6*vec2(h(o+3.),h(o+8.));
-  col+=mix(NGA,vec3(1.,.5,.42),h(o+5.))*step(.72,a0)*exp(-dot(c0,c0)*(5200.-3000.*h(o+2.)))*(.05+.5*pow(h(o+6.),4.));
+  col+=mix(NGA,vec3(1.,.5,.42),h(o+5.))*step(.72,a0)*exp(-dot(c0,c0)*(5200.-3000.*h(o+2.)))*(.05+.5*pow(h(o+6.),4.))*(.55+1.5*toi)*(.8+.2*sin(t*.9+a0*40.));
   // mặt trời nhìn qua kính lọc: đỏ thẫm, tối dần ra mép, hạt mịn và vài sợi tối
-  float con=1.-smoothstep(0.,.35,i)*no,xs=max(ds-rs,0.);vec3 hs=qs/max(ds,1e-3);
+  float con=1.-smoothstep(0.,.8,i)*no,xs=max(ds-rs,0.);vec3 hs=qs/max(ds,1e-3);
   col+=con*step(rs,ds)*(DO*exp(-xs*9.)*.5+DO*exp(-xs*1.7)*.1+vec3(1.,.12,.07)*pow(n3(hs*7.+vec3(0,t*.1,3.))*.6+n3(hs*19.+vec3(t*.2,0,xs*9.))*.4,4.)*exp(-xs*26.)*3.);
   if(ds<rs+px){vec3 N=(qs-rd*sqrt(max(0.,rs*rs-ds*ds)))/rs;float mu=max(0.,-dot(N,rd));vec3 q=N;q.xz*=xoay(t*.07);q.yz*=xoay(.35);
     float w=f3(q*2.+3.),v=f3(q*5.+w*3.),m2=n3(q*38.+w*5.+t*.25)*.6+n3(q*71.-t*.2)*.4,soi=smoothstep(.055,.0,abs(f3(q*2.6+w*2.2+11.)-.5))*smoothstep(.45,.6,n3(q*2.3+5.));
@@ -31,9 +31,9 @@ void main(){ // giống ảnh chụp nhật thực bằng phim: nền đen, ch�
   // quầng nhật hoa: vài búp dài lệch nhau, sợi mảnh hơi cong, tắt nhanh khi ra xa
   if(mo>0.){float xa=max(r-1.,0.);vec2 cu=u/max(r,1e-3);cu*=xoay(.38+.16*(n3(vec3(cu*1.6,r*.5))-.5)*xa);
     float ph=atan(cu.y,cu.x),bup=pow(max(0.,cos(ph-.12)),5.)*1.+pow(max(0.,cos(ph-2.75)),7.)*.85+pow(max(0.,cos(ph+2.35)),16.)*.6+pow(max(0.,cos(ph-1.05)),26.)*.42+pow(max(0.,cos(ph+.85)),20.)*.5;
-    float s1=n3(vec3(cu*5.,r*.22+t*.02)),s2=n3(vec3(cu*17.,r*.35+4.)),s3=n3(vec3(cu*46.,r*.3-t*.03)),soi=.5+.55*s1+.5*(s2-.5)*(.6+xa)+.38*(s3-.5);
+    float s1=n3(vec3(cu*5.,r*.22-t*.05)),s2=n3(vec3(cu*17.,r*.35+4.)),s3=n3(vec3(cu*46.,r*.3-t*.03)),soi=.5+.55*s1+.5*(s2-.5)*(.6+xa)+.38*(s3-.5);
     float trong=pow(r,-9.)*1.15+pow(r,-5.)*.34,ngoai=pow(r,-4.1+1.5*min(bup,1.))*(.07+.42*bup);
-    float L=(trong*(.72+.45*soi)+ngoai*soi*soi*1.1)*step(.97,r)*mo*(1.+.55*exp(-i*1.6)+.025*sin(i*1.1));
+    float L=(trong*(.72+.45*soi)+ngoai*soi*soi*1.1)*step(.97,r)*mo*(1.+.55*exp(-i*1.6)+.1*sin(i*.75));
     col+=L*mix(NGA*.95,vec3(.95,.16,.13),smoothstep(.0,.85,xa+.22*(1.-s1)));
     col+=vec3(.95,.045,.06)*smoothstep(1.035,1.,r)*step(.985,r)*(.25+.9*s1)*mo;
     for(int k=0;k<4;k++){float l=float(k),g0=2.05+l*1.37+h(vec2(l,4.))*.9,dg=atan(sin(ph-g0),cos(ph-g0)),cao=.05+.075*h(vec2(l,9.)),y=(r-1.)/cao; // tai lửa nhỏ ở mép
@@ -43,9 +43,9 @@ void main(){ // giống ảnh chụp nhật thực bằng phim: nền đen, ch�
     vec3 Bm=normalize(N-G),L=normalize(S-M);float sg=max(0.,dot(Bm,L))*smoothstep(-.05,.3,dot(N,L)),xam=.55+.5*f3(q*3.)+(bd.b-.55)*.7;
     vec3 da=vec3(.0062,.004,.0042)+vec3(.012,.0065,.0065)*max(0.,dot(Bm,normalize(vec3(-.4,.5,.75))))*xam;da+=vec3(.75,.15,.1)*sg*xam*(.22+1.5/(1.+kc*kc*.3))*.62*(1.-no);col=mix(col,da,che);}
   // khoảnh khắc va: ánh sáng lọt qua mép núi thành chuỗi hạt, rồi còn một điểm sáng tắt dần
-  float ke=smoothstep(.34,.04,x)*exp(-i*3.6),gm=atan(u.y,u.x),hh=n3(vec3(cos(gm)*13.,sin(gm)*13.,2.))*.65+n3(vec3(cos(gm)*31.,sin(gm)*31.,6.))*.35,ben=smoothstep(.1,.95,dot(u/max(r,1e-3),normalize(vec2(-.82,.57))));
+  float ke=smoothstep(.13,.01,x)*exp(-i*2.),gm=atan(u.y,u.x),hh=n3(vec3(cos(gm)*13.,sin(gm)*13.,2.))*.65+n3(vec3(cos(gm)*31.,sin(gm)*31.,6.))*.35,ben=smoothstep(.1,.95,dot(u/max(r,1e-3),normalize(vec2(-.82,.57))));
   col+=NGA*ke*ben*pow(smoothstep(.38,.8,hh),1.6)*(exp(-pow((r-1.008)*75.,2.))*4.+exp(-abs(r-1.)*16.)*.5);
-  vec2 d=u-vec2(-.83,.575);float kk=dot(d,d),kim=smoothstep(.2,.0,x)*exp(-i*1.9);col+=kim*(NGA*exp(-kk*150.)*3.+NGA*.5*exp(-kk*16.)+DO*.35*exp(-sqrt(kk)*2.1));
+  vec2 d=u-vec2(-.83,.575);float kk=dot(d,d),kim=smoothstep(.16,.0,x)*exp(-i*1.15);col+=kim*(NGA*exp(-kk*150.)*3.+NGA*.5*exp(-kk*16.)+DO*.35*exp(-sqrt(kk)*2.1));
   // phim: lóa nhẹ, tối góc, hạt
   vec2 g2=gl_FragCoord.xy/K-.5;col*=1.-.55*dot(g2,g2)*1.6;col=1.-exp(-col*1.45);col=pow(col,vec3(.8,.84,.84));
   float lum=dot(col,vec3(.4,.4,.2)),hat=h(floor(gl_FragCoord.xy/1.25)+floor(t*14.)*7.3)+h(gl_FragCoord.xy+floor(t*14.)*3.1)-1.;col+=hat*(.022+.05*sqrt(lum)*(1.-lum));
@@ -76,19 +76,19 @@ const CHO=(()=>{
   const it=matchMedia("(prefers-reduced-motion:reduce)").matches;let dich=0,san=it,dong=false,baoMo,baoSang;const troi=it?null:troiCho(el),mo=new Promise(x=>baoMo=x),sang=new Promise(x=>baoSang=x);
   const khoa=k=>[...document.body.children].forEach(x=>{if(x!=el&&x.tagName!="SCRIPT")x.inert=k});
   G.classList.add("dang-cho");if(!it)G.classList.add("dang-lao");document.addEventListener("DOMContentLoaded",()=>{if(!dong)khoa(true)});
-  const LAO=1.7,GIU=1,CHAY=troi?.45:.05; // giây: lao vào nhau, rồi bùng sáng trước khi cho làm việc nặng
+  const LAO=4.4,GIU=1.6,CHAY=troi?.45:.05; // giây: trôi vào nhau, rồi sáng dần trước khi cho làm việc nặng
   let t=0,truoc=0,deu=0,bat=0;
   const quay=bay=>{
     if(!el.isConnected)return;const dt=(bay-(truoc||bay))/1000;truoc=bay;bat||=bay;
     if(deu<CHAY){deu=dt<.05?deu+dt:0;if(bay-bat>1600)deu=CHAY}else t+=Math.min(.04,dt); // card đồ họa hay khựng nửa giây sau lần vẽ đầu, đợi qua đoạn đó mới xuất phát; máy khựng thì chạy tiếp từ chỗ cũ, không nhảy cóc
-    const p=Math.pow(Math.min(1,t/LAO),2.3),tau=Math.max(0,t-LAO);
+    const s=Math.min(1,t/LAO),p=.5*s+.5*s*s*(3-2*s),tau=Math.max(0,t-LAO);
     if(troi)troi(p,tau,t);else el.style.setProperty("--p",p);
     if(tau)el.classList.add("toan-phan");if(tau>GIU)daSang();requestAnimationFrame(quay)};
   function daSang(){if(san&&!it)return;san=true;G.classList.remove("dang-lao");baoSang();if(dich>=100)moMan()}
-  if(!it)requestAnimationFrame(quay);if(it||document.hidden)daSang();setTimeout(daSang,6000);
+  if(!it)requestAnimationFrame(quay);if(it||document.hidden)daSang();setTimeout(daSang,10000);
   function moMan(){
     if(dong)return;dong=true;G.classList.remove("dang-lao");clearTimeout(cham);clearTimeout(het);khoa(false);G.classList.remove("dang-cho");el.classList.add("mo");baoMo();setTimeout(()=>{el.remove();troi?.bo()},1500)}
-  const cham=setTimeout(()=>{el.querySelector("p").textContent="Mạng hơi chậm, vẫn đang tải";const b=el.querySelector("button");b.hidden=false;b.onclick=moMan},8000),
+  const cham=setTimeout(()=>{el.querySelector("p").textContent="Mạng hơi chậm, vẫn đang tải";const b=el.querySelector("button");b.hidden=false;b.onclick=moMan},12000),
     het=setTimeout(moMan,25000); // không bao giờ bắt khách chờ mãi
   const ghi=()=>el.setAttribute("aria-valuenow",Math.round(dich));
   return{mo,sang,them(n){if(dich<100){dich=Math.min(97,dich+n);ghi()}},xong(){dich=100;ghi();if(san||document.hidden)moMan()}}

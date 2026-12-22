@@ -110,9 +110,9 @@ html:not(.co-3d) .hien .anh{animation:hienAnh 1s cubic-bezier(.2,.8,.2,1) both}
 .nhat-thuc .mat-troi{background:radial-gradient(circle,#ffb489,#f2563c 45%,#c81e2b 82%,#8d0f18);box-shadow:0 0 calc(var(--d)*.12) #ff5a3c;transform:translateX(calc(var(--x)*-1))}
 .nhat-thuc .mat-trang{width:calc(var(--d)*1.015);height:calc(var(--d)*1.015);background:radial-gradient(circle at 60% 40%,#120b0b,#070404 70%);transform:translateX(var(--x))}
 .nhat-thuc .kim-cuong{width:calc(var(--d)*.5);height:calc(var(--d)*.5);margin:calc(var(--d)*-.355) 0 0 calc(var(--d)*.355);background:radial-gradient(closest-side,#fff 7%,#ffe2cf99 16%,#ff6a5544 42%,#ff6a5500);opacity:0;scale:.2}
-.toan-phan .tia{opacity:1;scale:1.12;transition:opacity .25s,scale 1.6s cubic-bezier(.2,.7,.2,1)}
-.toan-phan .quang{opacity:.85;transition:opacity .5s}
-.toan-phan .kim-cuong{animation:loe .95s ease-out both}
+.toan-phan .tia{opacity:1;scale:1.12;transition:opacity 1.6s,scale 2.6s cubic-bezier(.2,.7,.2,1)}
+.toan-phan .quang{opacity:.85;transition:opacity 1.8s}
+.toan-phan .kim-cuong{animation:loe 1.8s ease-out both}
 .cho-chu{position:absolute;left:0;right:0;top:calc(50% + var(--d)*.8);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .cho-chu p{text-shadow:0 0 12px #0b0707,0 0 4px #0b0707;font-style:italic;font-size:20px;color:var(--mo)}
 .cho-chu button{padding:0 18px;border:1px solid #5a2226;background:#0b0707a0}.cho-chu button:hover{border-color:var(--chu)}
