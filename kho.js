@@ -1,17 +1,19 @@
 /* Nơi lưu tác phẩm đăng từ trang admin.html.
    Điền 2 dòng dưới sau khi tạo dự án Supabase (cách làm ở HUONG-DAN-ADMIN.md).
    Để trống thì chạy CHẾ ĐỘ THỬ: tác phẩm chỉ lưu trong trình duyệt của máy đang dùng, người khác không thấy. */
-const SUPABASE_URL="";   // ví dụ "https://abcdxyz.supabase.co"
-const SUPABASE_KEY="";   // khóa "anon public" hoặc "publishable". Tuyệt đối không dán khóa service_role / secret
+const SUPABASE_URL="https://afiftsoqxjmwscebmjre.supabase.co";
+const SUPABASE_KEY="sb_publishable_fQN8y_E3mSo72gFaraPZNA_I-SQ_Xfi"; // khóa "publishable", để công khai được. Tuyệt đối không dán khóa service_role / secret
 
 const KHO=(()=>{
   const THAT=!!(SUPABASE_URL&&SUPABASE_KEY),O="theredone-tac-pham",VAO="theredone-thu";
   const maMoi=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+  const CHUA="Supabase chưa có bảng tác phẩm. Chạy file supabase-cai-dat.sql trước (xem hướng dẫn).";
   let sb;
   const kn=async()=>sb||(sb=(await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")).createClient(SUPABASE_URL,SUPABASE_KEY));
   const dich=m=>/invalid login/i.test(m)?"Sai email hoặc mật khẩu."
     :/not confirmed/i.test(m)?"Email này chưa được xác nhận trong Supabase."
     :/row-level security|violates|unauthorized|403/i.test(m)?"Tài khoản này chưa có quyền đăng. Kiểm tra email trong bảng quan_tri (xem hướng dẫn)."
+    :/find the table|bucket not found/i.test(m)?CHUA
     :/fetch|network/i.test(m)?"Không kết nối được Supabase. Kiểm tra mạng hoặc địa chỉ trong kho.js.":m;
   const loi=e=>{if(e)throw new Error(dich(e.message||String(e)))};
   // chế độ thử
@@ -23,8 +25,8 @@ const KHO=(()=>{
   return{THAT,
     async ds(){
       if(!THAT)return thuTu(doc());
-      const r=await fetch(`${SUPABASE_URL}/rest/v1/tac_pham?select=*&order=thu_tu.asc,tao_luc.asc`,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-      if(!r.ok)throw new Error("Không tải được tác phẩm (lỗi "+r.status+").");return r.json()},
+      const r=await fetch(`${SUPABASE_URL}/rest/v1/tac_pham?select=*&order=thu_tu.asc,tao_luc.asc`,{headers:{apikey:SUPABASE_KEY}});
+      if(r.status==404)throw new Error(CHUA);if(!r.ok)throw new Error("Không tải được tác phẩm (lỗi "+r.status+").");return r.json()},
     async ai(){
       if(!THAT)return sessionStorage.getItem(VAO)?{email:"Chế độ thử"}:null;
       const{data}=await(await kn()).auth.getSession();return data.session?.user||null},
