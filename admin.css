@@ -79,3 +79,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-size:15px;color:var(--mo
 #ma-mau{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:14px}#ma-mau:empty{display:none}
 #ma-mau span{display:inline-flex;align-items:center;gap:6px}#ma-mau span::before{content:"";width:22px;height:22px;border-radius:7px 7px 7px 2px;background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--chu) 40%,#0000)}
 #tu-mau{margin-top:12px;font-size:15px}
+#gd{margin-top:56px}#gd-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:20px 0}
+#gd-ds label{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 16px 14px;border:1px solid var(--o);cursor:pointer}
+#gd-ds input{position:absolute;opacity:0}#gd-ds label:has(:checked){outline:2px solid var(--trang);outline-offset:3px}#gd-ds label:has(:focus-visible){outline:3px solid var(--sang);outline-offset:3px}
+#gd-ds b{font:30px/1.2 var(--tua)}.gd-dai{display:flex;height:12px}.gd-dai i{flex:1}.gd-ten{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:17px;line-height:1.3}
+.gd-cuoi{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}.gd-cuoi p{margin:0;min-height:0}.gd-cuoi a{min-height:44px;display:inline-flex;align-items:center}
+.dau-nut{display:flex;gap:10px;flex-wrap:wrap}

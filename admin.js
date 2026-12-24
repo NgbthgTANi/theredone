@@ -174,3 +174,17 @@ async function luuAlb(ten,b){ // tải 3 ảnh một lượt; mất mạng giữ
 $("#thu").hidden=KHO.THAT;
 if(!KHO.THAT){$$("#f-vao .o").forEach(o=>{o.hidden=true;o.querySelector("input").required=false});$("#f-vao button").textContent="Vào chế độ thử"}
 KHO.ai().then(u=>u?moQuanLy(u):moVao()).catch(()=>moVao());
+
+/* ---------- màu trang ---------- */
+let gdChon=GIAO_DIEN.k;
+function veGd(){
+  $("#gd-ds").innerHTML=Object.entries(GIAO_DIEN.B).map(([i,c])=>`<label style="background:${c.nen};color:${c.chu}"><input type="radio" name="gd" value="${i}"${i==gdChon?" checked":""}>
+    <b>TheRedOne</b><span class="gd-dai">${[c.canh?c.canh.troi[3]:c.the,c.do,c.vien,c.muc||c.chu].map(x=>`<i style="background:${x}"></i>`).join("")}</span><span class="gd-ten">${esc(c.ten)}<small style="color:${c.mo}">${esc(c.kieu)}${i==GIAO_DIEN.k?" · đang dùng":""}</small></span></label>`).join("");
+  veGdNut()}
+function veGdNut(){$("#gd-luu").disabled=gdChon==GIAO_DIEN.k;$("#gd-xem").href="index.html?mau="+gdChon}
+$("#gd-ds").addEventListener("change",e=>{gdChon=+e.target.value;GIAO_DIEN.ap(gdChon);$("#gd-bao").textContent="";veGdNut()});
+$("#gd-luu").onclick=async()=>{const n=gdChon,b=$("#gd-luu"),l=$("#gd-bao");b.disabled=true;l.className="";l.textContent="Đang lưu…";
+  try{await KHO.datMau(n);GIAO_DIEN.nho(n);GIAO_DIEN.k=n;veGd();l.textContent=`Trang chính đã đổi sang màu ${GIAO_DIEN.B[n].ten}. Trang đang mở sẵn thì tải lại mới thấy.`}
+  catch(x){l.className="loi";l.textContent=x.message;veGdNut()}};
+$("#toi-gd").onclick=()=>{$("#gd").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});$("#gd-ds :checked").focus({preventScroll:true})};
+addEventListener("giao-dien",()=>{gdChon=GIAO_DIEN.k;veGd()});veGd();

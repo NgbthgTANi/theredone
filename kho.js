@@ -41,6 +41,10 @@ const KHO=(()=>{
       const ten=`${maMoi()}.${duoi}`,kho=(await kn()).storage.from("tranh");
       const{error}=await kho.upload(ten,blob,{contentType:blob.type,cacheControl:"31536000"});loi(error);
       return kho.getPublicUrl(ten).data.publicUrl},
+    mauUrl:()=>THAT?`${SUPABASE_URL}/storage/v1/object/public/tranh/giao-dien.png`:"",
+    async datMau(n){ // kho chỉ nhận ảnh, nên ghi số bản màu bằng bề ngang của một ảnh nhỏ
+      if(!THAT)return;const c=document.createElement("canvas");c.width=n;c.height=1;c.getContext("2d").fillRect(0,0,n,1);
+      const b=await new Promise(x=>c.toBlob(x,"image/png")),{error}=await(await kn()).storage.from("tranh").upload("giao-dien.png",b,{contentType:"image/png",cacheControl:"30",upsert:true});loi(error)},
     async xoaAnh(url){
       if(!THAT||!url)return;const k=url.split("/object/public/tranh/")[1];
       if(k){const{error}=await(await kn()).storage.from("tranh").remove([decodeURIComponent(k)]);loi(error)}},

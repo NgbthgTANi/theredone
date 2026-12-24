@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · TheRedOne</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><script src="mau.js"></script>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · TheRedOne</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><script src="kho.js"></script><script src="mau.js"></script>
 <link rel="stylesheet" href="admin.css"></head><body>
 <header><a href="index.html">← Trang chính</a><b>TheRedOne · Quản trị</b><span class="phai"><span id="ai"></span><button id="ra" hidden>Đăng xuất</button></span></header>
 <p id="thu" class="bao" hidden><b>Chế độ thử.</b> Chưa nối Supabase nên tác phẩm chỉ lưu trong trình duyệt này, người khác không thấy. Làm theo HUONG-DAN-ADMIN.md để đăng thật.</p>
@@ -14,9 +14,14 @@
 </section>
 
 <main id="ql" hidden>
-  <div class="dau"><h1>Tác phẩm <small id="dem"></small></h1><button id="them" class="chinh">Thêm tác phẩm</button></div>
+  <div class="dau"><h1>Tác phẩm <small id="dem"></small></h1><span class="dau-nut"><button id="toi-gd" type="button">Màu trang</button><button id="them" class="chinh">Thêm tác phẩm</button></span></div>
   <p class="goi">Thứ tự ở đây là thứ tự hiện trên trang chính. Dùng nút ↑ ↓ để đổi.</p>
   <ol id="danh-sach"></ol>
+  <section id="gd" aria-labelledby="gd-tieu"><h1 id="gd-tieu">Màu trang</h1>
+    <p class="goi">Bấm một màu để xem trước ngay tại đây. Bấm "Dùng cho cả trang" thì mọi người xem đều thấy màu đó.</p>
+    <div id="gd-ds" role="radiogroup" aria-labelledby="gd-tieu"></div>
+    <div class="gd-cuoi"><button id="gd-luu" class="chinh">Dùng cho cả trang</button><a id="gd-xem" target="_blank" rel="noopener">Xem thử trang chính</a><p id="gd-bao" role="status"></p></div>
+  </section>
 </main>
 
 <dialog id="sua" aria-labelledby="sua-tieu">
@@ -46,4 +51,4 @@
     <div class="cuoi"><button type="button" id="huy">Hủy</button><button id="luu" class="chinh">Lưu và đăng</button></div>
   </form>
 </dialog>
-<script src="du-lieu.js"></script><script src="kho.js"></script><script src="ra-mat.js"></script><script src="mau-anh.js"></script><script src="admin.js"></script></body></html>
+<script src="du-lieu.js"></script><script src="ra-mat.js"></script><script src="mau-anh.js"></script><script src="admin.js"></script></body></html>

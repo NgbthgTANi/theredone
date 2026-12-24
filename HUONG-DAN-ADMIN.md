@@ -24,6 +24,10 @@ Sau đó bấm Thêm tác phẩm, chọn loại **Album ảnh**, chọn nhiều 
 
 Chọn ảnh xong, trang tự nhận màu và tích sẵn, màu đầu là màu chính. Thấy chưa đúng thì bấm chọn lại. Với tác phẩm cũ, bấm Sửa rồi **Nhận màu từ ảnh**. Album lấy màu theo ảnh bìa.
 
+## Màu trang
+
+Bấm **Màu trang** ở đầu trang quản trị, chọn một trong bảy màu để xem trước, rồi bấm **Dùng cho cả trang**. Mọi người xem đều thấy màu đó, trễ nhất khoảng nửa phút; trang đang mở sẵn thì tải lại mới đổi. Lựa chọn lưu ở ảnh nhỏ `giao-dien.png` trong kho `tranh`, đừng xóa ảnh này.
+
 ## Bảo mật
 
 - Ai cũng mở được `admin.html`, nhưng không đăng nhập thì không làm gì được.

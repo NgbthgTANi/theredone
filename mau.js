@@ -1,4 +1,4 @@
-/* Màu của website. Đổi số ở CHON để chọn cách phối; mọi trang và phần 3D đều lấy màu từ đây.
+/* Màu của website. CHON là bản dùng khi admin chưa chọn; mọi trang và phần 3D đều lấy màu từ đây.
    nen nền · chu chữ · mo chữ phụ · do màu nhấn · tren chữ trên màu nhấn · vien viền · sang chữ đang chọn/khớp · trang chữ nổi nhất · the ô nhập
    troi màu trời lúc nhật thực (đỏ, lục, lam từ 0 đến 1) · quang, luc quầng sáng sau tranh và độ mạnh · khoi1, khoi2 khói · sangNen: nền sáng thì sao và khói vẽ sẫm · coDien: kiểu sách cổ (giấy, bản đồ sao, khung chạm, nhật thực tranh khắc) · phucHung: đi kèm coDien, đổi sang trời đêm, hàng cột đá Hy Lạp, nền gạch phối cảnh và khung thếp vàng · khungGo: màu lòng khung tranh · canh: màu của cảnh đó (troi từ trên xuống dưới, may mây, bong bóng đổ, ten chữ tên trang, vom sáng hắt trên/dưới, trang ánh trăng, den đèn, da cột, san nền) */
 const CHON=7;
@@ -13,9 +13,14 @@ const BM=(()=>{
       canh:{troi:["#040a18","#0a1d3f","#172a4e","#2a2a42","#141a2c","#070c16"],may:["196,92,48","70,112,176","3,8,20"],bong:"#02050c",ten:["#fffaf0","#efe2c6","#d0a050"],vom:["#6f90c8","#0a0d16"],trang:"#a8c4f2",den:"#ffa566",da:"#8f8a80",san:"#4a4b52"}},
     7:{...goc,ten:"Bích họa",nen:"#211a15",chu:"#eadcc0",mo:"#c6b18f",o:"#8a7150",sang:"#dcc08c",the:"#312822",troi:[.0165,.0118,.0088],cho:"#130e0b",choChu:"#eadcc0",luc:.8,mep:"#c6b18f",coDien:true,phucHung:true,muc:"#c6b18f",khungGo:"#7a3f34",
       canh:{troi:["#17110d","#312822","#5a452d","#7a3f34","#2c221c","#17110d"],may:["198,150,96","198,177,143","16,11,8"],bong:"#0d0806",ten:["#fff6e2","#eadcc0","#b8935c"],vom:["#b59c74","#130d09"],trang:"#f0d9a8",den:"#ffb070",da:"#a8987c",san:"#5c4a38"}}};
-  const thu=["localhost","127.0.0.1"].includes(location.hostname); // nút đổi màu chỉ có trên máy, không hiện trên mạng
-  let k=CHON;if(thu){const q=new URLSearchParams(location.search).get("mau");try{if(B[q])localStorage.setItem("thu-mau",q);k=B[q]?q:localStorage.getItem("thu-mau")||CHON}catch{k=B[q]?q:CHON}}
-  const c=B[k]||goc,G=document.documentElement;for(const x of["nen","chu","mo","do","tren","vien","o","sang","trang","the","cho","choChu"])if(c[x])G.style.setProperty("--"+x,c[x]);G.classList.toggle("co-dien",!!c.coDien);G.classList.toggle("phuc-hung",!!c.phucHung);G.style.colorScheme=c.sangNen?"light":"dark";
-  if(thu)addEventListener("DOMContentLoaded",()=>{const d=document.createElement("div");d.style.cssText=`position:fixed;z-index:30;left:50%;top:${innerWidth<800?64:12}px;translate:-50%;display:flex;gap:4px;font:14px system-ui`;
-    for(const i in B){const a=document.createElement("a");a.href="?mau="+i;a.textContent=innerWidth<800?i:`${i}. ${B[i].ten}`;a.title=B[i].ten;a.style.cssText=`padding:8px 10px;text-decoration:none;border-radius:4px;background:${B[i].nen};color:${B[i].chu};border:2px solid ${i==k?"#fff":"#0006"}`;d.append(a)}document.body.append(d)});
+  Object.entries({1:"Trời sao",2:"Trời sao",3:"Trời sao",4:"Sách cổ",5:"Trời sao",6:"Cột đá",7:"Cột đá"}).forEach(([i,x])=>B[i].kieu=x);
+  // Quản trị chọn màu trong admin.html, lựa chọn nằm ở KHO.mauUrl (ảnh nhỏ có bề ngang bằng số bản màu). Máy khách nhớ lại số đó để lần sau vào đúng màu ngay
+  const G=document.documentElement,nho=n=>{try{localStorage.setItem("giao-dien",n);return localStorage.getItem("giao-dien")==n}catch{return false}};
+  const ap=k=>{const c=B[k];for(const x of["nen","chu","mo","do","tren","vien","o","sang","trang","the","cho","choChu"])c[x]?G.style.setProperty("--"+x,c[x]):G.style.removeProperty("--"+x);G.classList.toggle("co-dien",!!c.coDien);G.classList.toggle("phuc-hung",!!c.phucHung);G.style.colorScheme=c.sangNen?"light":"dark"};
+  const thu=new URLSearchParams(location.search).get("mau"),xemThu=!!B[thu]; // thêm ?mau=số vào địa chỉ để xem thử, không đổi gì của người khác
+  let k=CHON;if(xemThu)k=thu;else try{const x=localStorage.getItem("giao-dien");if(B[x])k=x}catch{}
+  k=+k;ap(k);const c=B[k];window.GIAO_DIEN={B,k,ap,nho};
+  const url=typeof KHO!="undefined"&&KHO.mauUrl();
+  if(url&&!xemThu){const a=new Image();a.onload=()=>{const n=a.naturalWidth;if(!B[n]||n==GIAO_DIEN.k)return;const duoc=nho(n);
+      if(document.querySelector("#ql")){GIAO_DIEN.k=n;ap(n);dispatchEvent(new Event("giao-dien"))}else if(duoc&&performance.now()<5000)location.reload()};a.src=url+"?t="+Math.floor(Date.now()/3e4)} // vào chưa lâu thì tải lại cho đúng màu, còn không để lần sau
   return c})();
