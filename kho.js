@@ -62,12 +62,3 @@ const KHO=(()=>{
       for(const[i,t]of ds.entries())if(t.thu_tu!==i){const{error}=await c.update({thu_tu:i}).eq("ma",t.ma);loi(error);t.thu_tu=i}}
   }
 })();
-
-// Trang chính: đã đăng tác phẩm thì thay toàn bộ tranh mẫu bằng tác phẩm đã đăng
-let quaLau=false; // mạng chậm quá 6 giây thì cứ hiện tranh mẫu, không thay giữa chừng
-const TRANH_SAN=typeof TRANH=="undefined"||!document.getElementById("ds")?Promise.resolve():Promise.race([(async()=>{
-  try{const ds=await KHO.ds();
-    if(ds.length&&!quaLau)TRANH.splice(0,TRANH.length,...ds.map((t,i)=>{const mau=(t.mau||[]).filter(m=>MAU[m]);
-      const anh=t.loai=="Album"&&Array.isArray(t.anh)?t.anh.filter(x=>x?.img):[];
-      return{loai:anh.length?"Album":t.loai=="Logo"?"Logo":"Poster",anh,ten:t.ten||"",credit:t.credit||"",img:t.img||"",tiet:Array.isArray(t.tiet)?t.tiet:[],mau:mau.length?mau:["den"],id:i}}))}
-  catch(e){console.warn("Không tải được tác phẩm đã đăng, đang dùng tranh mẫu.",e)}})(),new Promise(x=>setTimeout(()=>{quaLau=true;x()},6000))]);
