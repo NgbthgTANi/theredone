@@ -22,7 +22,7 @@ async function tai(){
 function veDs(){
   $("#dem").textContent=DS.length?`(${DS.length})`:"";
   $("#danh-sach").innerHTML=DS.length?DS.map((t,i)=>`<li data-i="${i}"><img src="${esc(t.img)}" alt="">
-    <div class="ten"><b>${esc(t.ten)}</b><small>${esc(t.loai)} · ${t.mau.map(m=>MAU[m]?.[0]||m).join(", ")}${t.tiet?.length?` · ${t.tiet.length} chi tiết`:""}</small></div>
+    <div class="ten"><b>${esc(t.ten)}</b><small>${esc(t.loai)}${t.loai=="Album"?` (${t.anh?.length||0} ảnh)`:""} · ${t.mau.map(m=>MAU[m]?.[0]||m).join(", ")}${t.tiet?.length?` · ${t.tiet.length} chi tiết`:""}</small></div>
     <span class="nut"><button data-l="-1" aria-label="Đưa ${esc(t.ten)} lên trước" ${i?"":"disabled"}>↑</button><button data-l="1" aria-label="Đưa ${esc(t.ten)} ra sau" ${i<DS.length-1?"":"disabled"}>↓</button>
     <button data-sua>Sửa</button><button data-xoa class="nguy">Xóa</button></span></li>`).join("")
     :'<li class="cho">Chưa đăng tác phẩm nào. Trang chính đang hiện tranh mẫu; đăng tác phẩm đầu tiên thì tranh mẫu tự ẩn.</li>'}
@@ -33,42 +33,57 @@ $("#danh-sach").addEventListener("click",async e=>{
     $(`li[data-i="${j}"] [data-l="${b.dataset.l}"]:not(:disabled)`)?.focus()||$(`li[data-i="${j}"] [data-sua]`).focus();
     try{await KHO.xepLai(DS)}catch(x){alert(x.message);tai()}}
   else if("sua" in b.dataset)moSua(t);
-  else if("xoa" in b.dataset&&confirm(`Xóa "${t.ten}" khỏi trang? Ảnh cũng bị xóa và không lấy lại được.`)){
+  else if("xoa" in b.dataset&&confirm(`Xóa "${t.ten}" khỏi trang? ${t.loai=="Album"?`Cả ${t.anh?.length||0} ảnh trong album`:"Ảnh"} cũng bị xóa và không lấy lại được.`)){
     b.disabled=true;try{await KHO.xoa(t);DS.splice(i,1);veDs();$("#them").focus()}catch(x){alert(x.message);b.disabled=false}}});
 $("#them").onclick=()=>moSua(null);
 
 /* ---------- khung thêm / sửa ---------- */
 function moSua(t){
-  dang={ma:t?.ma,img:t?.img||"",anh:null,mau:[...(t?.mau||[])],tiet:(t?.tiet||[]).map(x=>({...x}))};
-  F.reset();$("#sua-tieu").textContent=t?"Sửa tác phẩm":"Thêm tác phẩm";
+  dang={ma:t?.ma,img:t?.img||"",anh:null,mau:[...(t?.mau||[])],alb:(t?.anh||[]).map(x=>({...x})),bia:null,daTai:new Set(),tuMau:!t,ban:false,tiet:(t?.tiet||[]).map(x=>({...x}))};
+  F.reset();dang.goc=dang.alb.map(x=>x.img);dang.bia=dang.alb.find(x=>x.img==t.img)||dang.alb[0]||null;
   F.ten.value=t?.ten||"";F.credit.value=t?.credit||"";F.loai.value=t?.loai||"Poster";F.querySelector(".loi").textContent="";
   $("#luu").textContent=t?"Lưu thay đổi":"Lưu và đăng";
-  veAnh();veMau();veTiet();SUA.showModal();F.ten.focus()}
+  for(const r of F.loai)r.disabled=!!t&&(t.loai=="Album")!=(r.value=="Album"); // đã đăng rồi thì không đổi qua lại giữa album và tác phẩm đơn
+  doiLoai();veAlb();veAnh();veMau();veMa([]);veTiet();SUA.showModal();F.ten.focus()}
 $("#huy").onclick=()=>SUA.close();
-SUA.addEventListener("close",()=>{if(url){URL.revokeObjectURL(url);url=""}});
+SUA.addEventListener("cancel",e=>{if(dang?.ban)e.preventDefault()});
+SUA.addEventListener("close",()=>{for(const x of dang.alb)boXem(x);for(const u of dang.daTai)KHO.xoaAnh(u).catch(()=>{});dang.daTai.clear();dang.dong=true; // chưa lưu mà đóng thì dọn ảnh đã tải lên
+  if(url){URL.revokeObjectURL(url);url=""}});
 
 function veAnh(){
   if(url){URL.revokeObjectURL(url);url=""}
   const src=dang.anh?(url=URL.createObjectURL(dang.anh.blob)):dang.img;
   $(".khung-anh").hidden=!src;$(".trong-anh").hidden=!!src;if(src)ANH.src=src}
-async function chuanBi(file){ // thu nhỏ ảnh quá lớn; chế độ thử thu nhỏ nhiều hơn vì bộ nhớ trình duyệt ít
-  const bm=await createImageBitmap(file),lon=Math.max(bm.width,bm.height),toi=KHO.THAT?2400:1200,s=Math.min(1,toi/lon);
+async function chuanBi(file,alb){ // thu nhỏ ảnh quá lớn; chế độ thử thu nhỏ nhiều hơn vì bộ nhớ trình duyệt ít
+  const bm=await createImageBitmap(file),lon=Math.max(bm.width,bm.height),toi=KHO.THAT?alb?2000:2400:alb?900:1200,s=Math.min(1,toi/lon);
   const duoi=f=>({"image/png":"png","image/webp":"webp"})[f]||"jpg";
-  if(KHO.THAT&&s==1&&file.size<4e6)return{blob:file,duoi:duoi(file.type)};
+  if(KHO.THAT&&!alb&&s==1&&file.size<6e5)return{blob:file,duoi:duoi(file.type)};
   const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
-  const kieu=KHO.THAT?(file.type=="image/png"?"image/png":"image/jpeg"):"image/webp";
-  const blob=await new Promise(r=>c.toBlob(r,kieu,.86));return{blob,duoi:duoi(blob.type)}}
+  const blob=await new Promise(r=>c.toBlob(r,"image/webp",KHO.THAT&&!alb?.9:.86)); // WebP nhẹ hơn PNG nhiều lần, vẫn giữ nền trong
+  if(KHO.THAT&&!alb&&s==1&&file.size<=blob.size)return{blob:file,duoi:duoi(file.type)};
+  return{blob,duoi:duoi(blob.type),r:Math.round(c.width/c.height*1e3)/1e3}} // ảnh album luôn nén lại, nhờ vậy vị trí chụp (GPS) ghi trong ảnh cũng bị bỏ
 $("#file").addEventListener("change",async e=>{
   const f=e.target.files[0],l=F.querySelector(".loi");if(!f)return;l.textContent="";
   if(!/^image\/(jpeg|png|webp)$/.test(f.type)){l.textContent="Chỉ nhận ảnh JPG, PNG hoặc WebP.";return}
-  try{dang.anh=await chuanBi(f);veAnh()}catch{l.textContent="Không đọc được ảnh này."}
+  try{dang.anh=await chuanBi(f);veAnh();tuNhan()}catch{l.textContent="Không đọc được ảnh này."}
   if(!F.ten.value.trim())F.ten.value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,60)});
 
 function veMau(){
   $("#chon-mau").innerHTML=Object.entries(MAU).map(([k,[ten,c]])=>{const n=dang.mau.indexOf(k);
     return`<button type="button" data-m="${k}" style="--c:${c}" aria-pressed="${n>=0}">${ten}${n>=0?`<i>${n?"phụ":"chính"}</i>`:""}</button>`}).join("")}
 $("#chon-mau").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m,n=dang.mau.indexOf(k);
-  n>=0?dang.mau.splice(n,1):dang.mau.push(k);veMau();$(`[data-m="${k}"]`).focus()});
+  dang.tuMau=false;n>=0?dang.mau.splice(n,1):dang.mau.push(k);veMau();$(`[data-m="${k}"]`).focus()});
+
+// tự nhận màu từ ảnh. Người đăng đã tự chọn màu thì không ghi đè, trừ khi bấm nút "Nhận màu từ ảnh"
+function veMa(ma){$("#ma-mau").innerHTML=ma.map(x=>`<span style="--c:${x.ma}">${x.ma} <small>${x.ti}%</small></span>`).join("")}
+async function tuNhan(ep){
+  const D=dang,x=laAlb()?D.bia:null,l=F.querySelector(".loi");let b=laAlb()?x?.blob:D.anh?.blob;const u=laAlb()?x?.img:D.img;
+  if(!b&&!u){if(ep)l.textContent="Chọn ảnh trước đã.";return}
+  try{b||=await fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()});const k=await nhanMau(b);
+    if(dang!=D||D.dong||(laAlb()?D.bia!=x:D.anh&&D.anh.blob!=b))return; // đã đổi ảnh khác trong lúc chờ
+    veMa(k.ma);if(ep||D.tuMau){D.mau=k.mau;veMau()}}
+  catch{if(ep)l.textContent="Không đọc được màu của ảnh này, bạn chọn tay giúp."}}
+$("#tu-mau").onclick=()=>{F.querySelector(".loi").textContent="";tuNhan(true)};
 
 function veTiet(){
   LOP.innerHTML=dang.tiet.map((x,k)=>`<button type="button" class="cham" data-k="${k}" style="left:${x.x}%;top:${x.y}%" aria-label="Chi tiết ${k+1}, kéo để dời">${k+1}</button>`).join("");
@@ -92,19 +107,68 @@ LOP.addEventListener("keydown",e=>{const c=e.target.closest(".cham"),d={ArrowLef
 
 F.addEventListener("submit",async e=>{
   e.preventDefault();const l=F.querySelector(".loi"),b=$("#luu"),ten=F.ten.value.trim();l.textContent="";
-  if(!dang.img&&!dang.anh){l.textContent="Chưa chọn ảnh tác phẩm.";return}
+  if(laAlb()){if(!dang.alb.length){l.textContent="Album chưa có ảnh nào.";return}if(chuaBat()){l.textContent=KHO.CHUA_ALBUM;return}}
+  else if(!dang.img&&!dang.anh){l.textContent="Chưa chọn ảnh tác phẩm.";return}
   if(!ten){l.textContent="Chưa điền tên.";F.ten.focus();return}
   if(!dang.mau.length){l.textContent="Chọn ít nhất một màu để khách lọc được.";return}
-  const nhan=b.textContent;b.disabled=true;b.textContent="Đang lưu…";let moi="";
+  const nhan=b.textContent;b.disabled=true;b.textContent="Đang lưu…";let moi="";const D=dang;D.ban=true;$("#huy").disabled=true;
   try{
+    if(laAlb())await luuAlb(ten,b);else{
     const img=dang.anh?(moi=await KHO.taiAnh(dang.anh.blob,dang.anh.duoi)):dang.img;
     const tp={loai:F.loai.value,ten,credit:F.credit.value.trim(),mau:dang.mau,img,tiet:dang.tiet.filter(x=>x.chu.trim()).map(x=>({x:x.x,y:x.y,chu:x.chu.trim()}))};
     if(dang.ma)tp.ma=dang.ma;else tp.thu_tu=DS.reduce((m,t)=>Math.max(m,(t.thu_tu??0)+1),0);
     await KHO.luu(tp);
     if(moi&&dang.img)KHO.xoaAnh(dang.img).catch(()=>{}); // đổi ảnh thì xóa ảnh cũ
-    SUA.close();await tai()}
+    const anhMoi=dang.ma?null:dang.anh.blob;moi=""; // đã lưu xong, lỗi về sau không được xóa ảnh
+    SUA.close();if(anhMoi)raMat(tp,anhMoi).catch(console.warn).then(()=>$("#them").focus())}
+    await tai()}
   catch(x){l.textContent=x.message;if(moi)KHO.xoaAnh(moi).catch(()=>{})}
-  b.disabled=false;b.textContent=nhan});
+  D.ban=false;$("#huy").disabled=false;b.disabled=false;b.textContent=nhan});
+
+/* ---------- album ảnh ---------- */
+const TOI=60,laAlb=()=>F.loai.value=="Album",ADS=$("#alb-ds");
+const chuaBat=()=>KHO.THAT&&DS.length&&!("anh" in DS[0]); // bảng chưa có chỗ chứa album
+const boXem=x=>{if(x.xem){URL.revokeObjectURL(x.xem);x.xem=""}};
+function doiLoai(){const a=laAlb();F.classList.toggle("la-album",a);$("#sua-tieu").textContent=(dang.ma?"Sửa ":"Thêm ")+(a?"album ảnh":"tác phẩm");
+  F.querySelector(".loi").textContent=a&&chuaBat()?KHO.CHUA_ALBUM:""}
+F.addEventListener("change",e=>{if(e.target.name=="loai")doiLoai()});
+function veAlb(){
+  $("#alb-dem").textContent=dang.alb.length?`${dang.alb.length} ảnh`:"Chưa có ảnh nào.";
+  ADS.innerHTML=dang.alb.map((x,k)=>{if(x.blob)x.xem||=URL.createObjectURL(x.blob);const n=k+1;return`<li draggable="true" data-k="${k}"${x==dang.bia?' class="bia"':""}><img src="${esc(x.xem||x.img)}" alt="Ảnh ${n}" draggable="false">
+    <input data-chu maxlength="140" value="${esc(x.chu)}" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú ảnh ${n}">
+    <span><button type="button" data-d="-1" aria-label="Đưa ảnh ${n} lên trước"${k?"":" disabled"}>←</button><button type="button" data-d="1" aria-label="Đưa ảnh ${n} ra sau"${n<dang.alb.length?"":" disabled"}>→</button><button type="button" data-bia aria-pressed="${x==dang.bia}">Bìa</button><button type="button" data-bo aria-label="Bỏ ảnh ${n}">Bỏ</button></span></li>`}).join("")}
+const doiCho=(a,b)=>{const[x]=dang.alb.splice(a,1);dang.alb.splice(b,0,x);veAlb()};
+ADS.addEventListener("input",e=>{if("chu" in e.target.dataset)dang.alb[e.target.closest("li").dataset.k].chu=e.target.value});
+ADS.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("input"))e.preventDefault()});
+ADS.addEventListener("click",e=>{const b=e.target.closest("button"),k=+e.target.closest("li")?.dataset.k;if(!b||dang.ban)return;const x=dang.alb[k];
+  if(b.dataset.d){const j=k+ +b.dataset.d;doiCho(k,j);const q=`li[data-k="${j}"] `;(ADS.querySelector(q+`[data-d="${b.dataset.d}"]:not(:disabled)`)||ADS.querySelector(q+"[data-bia]")).focus()}
+  else if("bia" in b.dataset){dang.bia=x;veAlb();tuNhan();ADS.querySelector(`li[data-k="${k}"] [data-bia]`).focus()}
+  else{boXem(x);dang.alb.splice(k,1);if(dang.bia==x){dang.bia=dang.alb[0]||null;tuNhan()}veAlb();(ADS.querySelector(`li[data-k="${Math.min(k,dang.alb.length-1)}"] [data-bo]`)||$("#file-alb")).focus()}});
+let keoAlb=-1;
+ADS.addEventListener("dragstart",e=>{const li=e.target.closest?.("li");if(!li||dang.ban||e.target.matches("input"))return e.preventDefault();keoAlb=+li.dataset.k;e.dataTransfer.effectAllowed="move";li.classList.add("keo")});
+ADS.addEventListener("dragover",e=>{if(keoAlb<0)return;e.preventDefault();const li=e.target.closest("li");ADS.querySelector(".toi")?.classList.remove("toi");li?.classList.add("toi")});
+ADS.addEventListener("drop",e=>{if(keoAlb<0)return;e.preventDefault();const li=e.target.closest("li"),a=keoAlb;keoAlb=-1;if(li&&+li.dataset.k!=a)doiCho(a,+li.dataset.k);else veAlb()});
+ADS.addEventListener("dragend",()=>{if(keoAlb>=0){keoAlb=-1;veAlb()}});
+
+$("#file-alb").addEventListener("change",async e=>{
+  const D=dang,l=F.querySelector(".loi"),b=$("#luu"),het=[...e.target.files],hong=[];e.target.value="";if(!het.length)return;
+  const cho=TOI-D.alb.length,fs=het.slice(0,Math.max(0,cho));l.textContent="";b.disabled=e.target.disabled=true;
+  for(const[i,f]of fs.entries()){
+    if(D.dong)break;$("#alb-dem").textContent=`Đang chuẩn bị ảnh ${i+1}/${fs.length}…`;
+    try{if(!/^image\/(jpeg|png|webp)$/.test(f.type))throw 0;const x={...await chuanBi(f,true),chu:""};if(D.dong)break;D.alb.push(x);D.bia||=x}catch{hong.push(f.name)}}
+  b.disabled=e.target.disabled=false;if(D.dong)return;veAlb();tuNhan();
+  l.textContent=[het.length>fs.length&&`Album tối đa ${TOI} ảnh, bỏ bớt ${het.length-fs.length} ảnh cuối.`,hong.length&&`Không đọc được: ${hong.join(", ")}. Chỉ nhận JPG, PNG, WebP.`].filter(Boolean).join(" ")});
+
+async function luuAlb(ten,b){ // tải 3 ảnh một lượt; mất mạng giữa chừng thì bấm lưu lại, ảnh đã tải không phải tải lại
+  const D=dang,cho=D.alb.filter(x=>!x.img),tong=cho.length;let xong=0,loi=null;
+  const lam=async()=>{for(let x;!loi&&(x=cho.shift());){b.textContent=`Đang tải ảnh ${xong+1}/${tong}…`;try{x.img=await KHO.taiAnh(x.blob,x.duoi);D.daTai.add(x.img);xong++}catch(e){loi=e}}};
+  await Promise.all([lam(),lam(),lam()]);if(loi)throw new Error(`${loi.message} Đã tải ${xong}/${tong} ảnh, bấm lưu để tải tiếp.`);
+  b.textContent="Đang lưu…";
+  const tp={loai:"Album",ten,credit:F.credit.value.trim(),mau:D.mau,img:D.bia.img,tiet:[],anh:D.alb.map(x=>({img:x.img,chu:(x.chu||"").trim(),r:x.r||1}))},moi=!D.ma;
+  if(D.ma)tp.ma=D.ma;else tp.thu_tu=DS.reduce((m,t)=>Math.max(m,(t.thu_tu??0)+1),0);
+  await KHO.luu(tp);
+  const con=new Set(tp.anh.map(x=>x.img));for(const u of new Set([...D.goc,...D.daTai]))if(!con.has(u))KHO.xoaAnh(u).catch(()=>{}); // ảnh bị bỏ khỏi album
+  D.daTai.clear();SUA.close();if(moi)raMat(tp,D.bia.blob).catch(console.warn).then(()=>$("#them").focus())}
 
 /* ---------- bắt đầu ---------- */
 $("#thu").hidden=KHO.THAT;

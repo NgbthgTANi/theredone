@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · TheRedOne</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital@0;1&display=swap"><link rel="stylesheet" href="admin.css"></head><body>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · TheRedOne</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><script src="mau.js"></script>
+<link rel="stylesheet" href="admin.css"></head><body>
 <header><a href="index.html">← Trang chính</a><b>TheRedOne · Quản trị</b><span class="phai"><span id="ai"></span><button id="ra" hidden>Đăng xuất</button></span></header>
 <p id="thu" class="bao" hidden><b>Chế độ thử.</b> Chưa nối Supabase nên tác phẩm chỉ lưu trong trình duyệt này, người khác không thấy. Làm theo HUONG-DAN-ADMIN.md để đăng thật.</p>
 
@@ -23,21 +23,27 @@
   <form id="f-sua" novalidate>
     <h2 id="sua-tieu">Thêm tác phẩm</h2>
     <div class="hai">
-      <div class="trai">
+      <div class="trai alb-o">
+        <label class="nut-file">Thêm ảnh vào album<input type="file" id="file-alb" multiple accept="image/jpeg,image/png,image/webp"></label>
+        <p class="goi">Chọn được nhiều ảnh một lần, tối đa 60 ảnh. Kéo ảnh hoặc bấm ← → để đổi thứ tự. Ảnh có dấu "Bìa" là ảnh hiện ngoài trang chính.</p>
+        <p class="goi" id="alb-dem" role="status"></p>
+        <ol id="alb-ds"></ol>
+      </div>
+      <div class="trai don-o">
         <div id="xem"><p class="trong-anh">Chưa có ảnh</p><div class="khung-anh" hidden><img id="xem-anh" alt="Ảnh xem trước"><div id="cham-lop"></div></div></div>
         <label class="nut-file">Chọn ảnh<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
         <p class="goi">Bấm lên ảnh để đánh dấu chi tiết muốn giải thích. Kéo con số để dời chỗ.</p>
       </div>
       <div class="phai">
-        <fieldset><legend>Loại</legend><div class="radio"><label><input type="radio" name="loai" value="Poster" checked> Poster</label><label><input type="radio" name="loai" value="Logo"> Logo</label></div></fieldset>
+        <fieldset><legend>Loại</legend><div class="radio"><label><input type="radio" name="loai" value="Poster" checked> Poster</label><label><input type="radio" name="loai" value="Logo"> Logo</label><label><input type="radio" name="loai" value="Album"> Album ảnh</label></div></fieldset>
         <label class="o">Tên<input name="ten" maxlength="60" required></label>
         <label class="o">Giới thiệu ngắn<textarea name="credit" rows="2" maxlength="200" placeholder="Một câu hiện dưới tên tác phẩm"></textarea></label>
-        <fieldset><legend>Màu <small>bấm màu chính trước</small></legend><div id="chon-mau"></div></fieldset>
-        <fieldset><legend>Chi tiết</legend><ol id="ds-tiet"></ol><p class="goi" id="tiet-trong">Chưa có. Bấm lên ảnh để thêm.</p></fieldset>
+        <fieldset><legend>Màu <small>bấm màu chính trước</small></legend><div id="chon-mau"></div><div id="ma-mau" aria-live="polite"></div><button type="button" id="tu-mau">Nhận màu từ ảnh</button></fieldset>
+        <fieldset class="don-o"><legend>Chi tiết</legend><ol id="ds-tiet"></ol><p class="goi" id="tiet-trong">Chưa có. Bấm lên ảnh để thêm.</p></fieldset>
       </div>
     </div>
     <p class="loi" role="alert"></p>
     <div class="cuoi"><button type="button" id="huy">Hủy</button><button id="luu" class="chinh">Lưu và đăng</button></div>
   </form>
 </dialog>
-<script src="du-lieu.js"></script><script src="kho.js"></script><script src="admin.js"></script></body></html>
+<script src="du-lieu.js"></script><script src="kho.js"></script><script src="ra-mat.js"></script><script src="mau-anh.js"></script><script src="admin.js"></script></body></html>

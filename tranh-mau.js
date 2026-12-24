@@ -2,7 +2,8 @@
    Khi có tác phẩm thật: điền img trong du-lieu.js, tranh mẫu của mục đó tự bỏ. Xóa hẳn file này cũng được. */
 const TRANH_MAU=(async()=>{
   await CHO.sang;await TRANH_SAN; // đã đăng tác phẩm thật thì không cần vẽ mẫu
-  await PHONG;await Promise.race([Promise.all(['500 100px "Cormorant"','600 100px "Cormorant"','italic 500 100px "Cormorant"','italic 40px "EB Garamond"','40px "EB Garamond"'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(x=>setTimeout(x,2500))]);
+  if(TRANH.every(t=>t.img||!t.ve))return;
+  await new Promise(x=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital@0;1&display=swap";l.onload=l.onerror=x;document.head.append(l);setTimeout(x,4000)});await Promise.race([Promise.all(['500 100px "Cormorant"','600 100px "Cormorant"','italic 500 100px "Cormorant"','italic 40px "EB Garamond"','40px "EB Garamond"'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(x=>setTimeout(x,2500))]);
   const TUA='"Cormorant","Palatino Linotype","Times New Roman",serif',THAN='"EB Garamond","Palatino Linotype","Times New Roman",serif',KEM="#f1e6e0",MUC="#171112";
   const ngau=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296; // ngẫu nhiên nhưng lần nào vẽ cũng giống nhau
   const chu=(g,txt,x,y,co,mau,canh="left",kc=0)=>{g.font=co;g.fillStyle=mau;g.textAlign=canh;g.letterSpacing=kc+"px";g.fillText(txt,x,y);g.letterSpacing="0px"};

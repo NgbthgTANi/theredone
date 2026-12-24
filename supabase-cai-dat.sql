@@ -22,15 +22,20 @@ $$;
 -- Tác phẩm
 create table if not exists public.tac_pham (
   ma       uuid primary key default gen_random_uuid(),
-  loai     text not null default 'Poster' check (loai in ('Poster','Logo')),
+  loai     text not null default 'Poster' check (loai in ('Poster','Logo','Album')),
   ten      text not null,
   credit   text not null default '',
   mau      text[] not null default '{}',
   tiet     jsonb not null default '[]',
   img      text not null default '',
+  anh      jsonb not null default '[]', -- các ảnh trong album
   thu_tu   int  not null default 0,
   tao_luc  timestamptz not null default now()
 );
+-- bảng tạo từ trước khi có album thì thêm phần còn thiếu
+alter table public.tac_pham add column if not exists anh jsonb not null default '[]';
+alter table public.tac_pham drop constraint if exists tac_pham_loai_check;
+alter table public.tac_pham add constraint tac_pham_loai_check check (loai in ('Poster','Logo','Album'));
 alter table public.tac_pham enable row level security;
 
 drop policy if exists "ai cung xem" on public.tac_pham;

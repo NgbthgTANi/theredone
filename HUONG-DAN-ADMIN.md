@@ -1,6 +1,6 @@
 # Trang quản trị TheRedOne
 
-Mở `admin.html` để đăng nhập rồi thêm, sửa, xóa và sắp thứ tự tác phẩm. Đăng xong, trang chính tự hiện tác phẩm mới. Khi đã có ít nhất một tác phẩm thật, tranh mẫu tự ẩn.
+Mở `admin.html` để đăng nhập rồi thêm, sửa, xóa và sắp thứ tự tác phẩm. Đăng xong, tác phẩm hiện nổi bật giữa màn hình, bấm Đóng để về danh sách; trang chính tự có tác phẩm mới. Khi đã có ít nhất một tác phẩm thật, tranh mẫu tự ẩn.
 
 Web đã được nối sẵn với dự án Supabase trong `kho.js`. Còn 3 bước làm một lần trên supabase.com:
 
@@ -13,6 +13,16 @@ Muốn thêm người được đăng: tạo tài khoản cho họ như bước 
 
 Phải xem qua link web, vì mở file trực tiếp trên máy thì trình duyệt chặn 3D khi có ảnh thật.
 Nếu để trống hai dòng đầu của `kho.js`, trang admin quay về chế độ thử, chỉ lưu trên máy đang dùng.
+
+## Album ảnh
+
+Làm một lần: vào Supabase > SQL Editor, dán `supabase-album.sql`, bấm Run. Tác phẩm cũ không bị ảnh hưởng.
+
+Sau đó bấm Thêm tác phẩm, chọn loại **Album ảnh**, chọn nhiều ảnh một lần (tối đa 60). Kéo ảnh để đổi thứ tự, bấm **Bìa** để chọn ảnh hiện ngoài trang chính. Ảnh tự thu nhỏ còn cạnh dài 2000 điểm ảnh và bỏ thông tin vị trí chụp; hãy giữ bản gốc ở máy.
+
+## Màu
+
+Chọn ảnh xong, trang tự nhận màu và tích sẵn, màu đầu là màu chính. Thấy chưa đúng thì bấm chọn lại. Với tác phẩm cũ, bấm Sửa rồi **Nhận màu từ ảnh**. Album lấy màu theo ảnh bìa.
 
 ## Bảo mật
 
