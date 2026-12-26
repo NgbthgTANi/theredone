@@ -55,7 +55,7 @@ const KHO=(()=>{
     async xoa(tp){
       if(!THAT){ghi(doc().filter(t=>t.ma!=tp.ma));return}
       const{error}=await(await kn()).from("tac_pham").delete().eq("ma",tp.ma);loi(error);
-      for(const u of new Set([tp.img,...(tp.anh||[]).map(x=>x.img)]))await this.xoaAnh(u).catch(()=>{})},
+      for(const u of new Set([tp.img,...(tp.anh||[]).map(x=>x.img).filter(Boolean)]))await this.xoaAnh(u).catch(()=>{})},
     async xepLai(ds){ // ds theo thứ tự mới
       if(!THAT){const a=doc();ds.forEach((t,i)=>{const x=a.find(y=>y.ma==t.ma);if(x)x.thu_tu=i;t.thu_tu=i});ghi(a);return}
       const c=(await kn()).from("tac_pham");

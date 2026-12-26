@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · TheRedOne</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><script src="kho.js"></script><script src="mau.js"></script>
-<link rel="stylesheet" href="admin.css"></head><body>
-<header><a href="index.html">← Trang chính</a><b>TheRedOne · Quản trị</b><span class="phai"><span id="ai"></span><button id="ra" hidden>Đăng xuất</button></span></header>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · RedOne</title><meta name="robots" content="noindex"><link rel="icon" type="image/png" href="logo-nho.png"><script src="kho.js"></script><script src="mau.js"></script>
+<link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="album.css"></head><body>
+<header><a href="index.html">← Trang chính</a><b>RedOne · Quản trị</b><span class="phai"><span id="ai"></span><button id="ra" hidden>Đăng xuất</button></span></header>
 <p id="thu" class="bao" hidden><b>Chế độ thử.</b> Chưa nối Supabase nên tác phẩm chỉ lưu trong trình duyệt này, người khác không thấy. Làm theo HUONG-DAN-ADMIN.md để đăng thật.</p>
 
 <section id="vao" hidden>
@@ -47,8 +47,17 @@
         <fieldset class="don-o"><legend>Chi tiết</legend><ol id="ds-tiet"></ol><p class="goi" id="tiet-trong">Chưa có. Bấm lên ảnh để thêm.</p></fieldset>
       </div>
     </div>
+    <section id="so" class="alb-o" aria-labelledby="so-tieu">
+      <h3 id="so-tieu">Dựng từng trang</h3>
+      <div id="so-kieu" role="radiogroup" aria-label="Kiểu sổ"></div>
+      <p class="goi" id="so-bao" role="status"></p>
+      <ol id="so-dai"></ol>
+      <div id="so-bo" hidden></div>
+      <div id="so-lam"><div><div id="so-nut"></div><div class="mat" id="so-trang"></div></div><div id="so-o"></div></div>
+      <p class="goi">Bìa sổ chỉ có chữ, tự lấy tên và giới thiệu ngắn. Trên máy tính, sổ mở hai trang một lần; trên điện thoại từng trang một.</p>
+    </section>
     <p class="loi" role="alert"></p>
     <div class="cuoi"><button type="button" id="huy">Hủy</button><button id="luu" class="chinh">Lưu và đăng</button></div>
   </form>
 </dialog>
-<script src="du-lieu.js"></script><script src="ra-mat.js"></script><script src="mau-anh.js"></script><script src="admin.js"></script></body></html>
+<script src="du-lieu.js"></script><script src="ra-mat.js"></script><script src="mau-anh.js"></script><script src="so-tem.js"></script><script src="admin.js"></script><script src="dung-trang.js"></script></body></html>

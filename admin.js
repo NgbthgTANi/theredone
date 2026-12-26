@@ -19,10 +19,11 @@ async function tai(){
   $("#danh-sach").innerHTML='<li class="cho">Đang tải…</li>';
   try{DS=await KHO.ds()}catch(x){$("#danh-sach").innerHTML=`<li class="cho">${esc(x.message)}</li>`;return}
   veDs()}
+const soAnh=t=>(t.anh||[]).filter(x=>x?.img).length;
 function veDs(){
   $("#dem").textContent=DS.length?`(${DS.length})`:"";
   $("#danh-sach").innerHTML=DS.length?DS.map((t,i)=>`<li data-i="${i}"><img src="${esc(t.img)}" alt="">
-    <div class="ten"><b>${esc(t.ten)}</b><small>${esc(t.loai)}${t.loai=="Album"?` (${t.anh?.length||0} ảnh)`:""} · ${t.mau.map(m=>MAU[m]?.[0]||m).join(", ")}${t.tiet?.length?` · ${t.tiet.length} chi tiết`:""}</small></div>
+    <div class="ten"><b>${esc(t.ten)}</b><small>${esc(t.loai)}${t.loai=="Album"?` (${soAnh(t)} ảnh)`:""} · ${t.mau.map(m=>MAU[m]?.[0]||m).join(", ")}${t.tiet?.length?` · ${t.tiet.length} chi tiết`:""}</small></div>
     <span class="nut"><button data-l="-1" aria-label="Đưa ${esc(t.ten)} lên trước" ${i?"":"disabled"}>↑</button><button data-l="1" aria-label="Đưa ${esc(t.ten)} ra sau" ${i<DS.length-1?"":"disabled"}>↓</button>
     <button data-sua>Sửa</button><button data-xoa class="nguy">Xóa</button></span></li>`).join("")
     :'<li class="cho">Chưa đăng tác phẩm nào. Trang chính đang hiện tranh mẫu; đăng tác phẩm đầu tiên thì tranh mẫu tự ẩn.</li>'}
@@ -33,18 +34,19 @@ $("#danh-sach").addEventListener("click",async e=>{
     $(`li[data-i="${j}"] [data-l="${b.dataset.l}"]:not(:disabled)`)?.focus()||$(`li[data-i="${j}"] [data-sua]`).focus();
     try{await KHO.xepLai(DS)}catch(x){alert(x.message);tai()}}
   else if("sua" in b.dataset)moSua(t);
-  else if("xoa" in b.dataset&&confirm(`Xóa "${t.ten}" khỏi trang? ${t.loai=="Album"?`Cả ${t.anh?.length||0} ảnh trong album`:"Ảnh"} cũng bị xóa và không lấy lại được.`)){
+  else if("xoa" in b.dataset&&confirm(`Xóa "${t.ten}" khỏi trang? ${t.loai=="Album"?`Cả ${soAnh(t)} ảnh trong album`:"Ảnh"} cũng bị xóa và không lấy lại được.`)){
     b.disabled=true;try{await KHO.xoa(t);DS.splice(i,1);veDs();$("#them").focus()}catch(x){alert(x.message);b.disabled=false}}});
 $("#them").onclick=()=>moSua(null);
 
 /* ---------- khung thêm / sửa ---------- */
 function moSua(t){
-  dang={ma:t?.ma,img:t?.img||"",anh:null,mau:[...(t?.mau||[])],alb:(t?.anh||[]).map(x=>({...x})),bia:null,daTai:new Set(),tuMau:!t,ban:false,tiet:(t?.tiet||[]).map(x=>({...x}))};
-  F.reset();dang.goc=dang.alb.map(x=>x.img);dang.bia=dang.alb.find(x=>x.img==t.img)||dang.alb[0]||null;
+  dang={ma:t?.ma,img:t?.img||"",anh:null,mau:[...(t?.mau||[])],alb:(t?.anh||[]).filter(x=>x?.img).map(x=>({...x})),so:null,kieuSo:"",tr:0,chon:-1,lui:[],bia:null,daTai:new Set(),tuMau:!t,ban:false,tiet:(t?.tiet||[]).map(x=>({...x}))};
+  F.reset();dang.goc=dang.alb.map(x=>x.img);dang.bia=dang.alb.find(x=>x.img==t.img)||dang.alb[0]||null;dangBo="";
+  const so=t?.anh?.find(x=>Array.isArray(x?.so))?.so;if(so)dang.so=vaoSua(so);const ks=t?.anh?.find(x=>x?.kieu&&!x.img)?.kieu;dang.kieuSo=SO.KIEU[ks]?ks:""; // các trang đã dựng tay
   F.ten.value=t?.ten||"";F.credit.value=t?.credit||"";F.loai.value=t?.loai||"Poster";F.querySelector(".loi").textContent="";
   $("#luu").textContent=t?"Lưu thay đổi":"Lưu và đăng";
   for(const r of F.loai)r.disabled=!!t&&(t.loai=="Album")!=(r.value=="Album"); // đã đăng rồi thì không đổi qua lại giữa album và tác phẩm đơn
-  doiLoai();veAlb();veAnh();veMau();veMa([]);veTiet();SUA.showModal();F.ten.focus()}
+  doiLoai();veAlb();veAnh();veMau();veMa([]);veTiet();SUA.showModal();veSo();F.ten.focus()}
 $("#huy").onclick=()=>SUA.close();
 SUA.addEventListener("cancel",e=>{if(dang?.ban)e.preventDefault()});
 SUA.addEventListener("close",()=>{for(const x of dang.alb)boXem(x);for(const u of dang.daTai)KHO.xoaAnh(u).catch(()=>{});dang.daTai.clear();dang.dong=true; // chưa lưu mà đóng thì dọn ảnh đã tải lên
@@ -111,6 +113,8 @@ F.addEventListener("submit",async e=>{
   else if(!dang.img&&!dang.anh){l.textContent="Chưa chọn ảnh tác phẩm.";return}
   if(!ten){l.textContent="Chưa điền tên.";F.ten.focus();return}
   if(!dang.mau.length){l.textContent="Chọn ít nhất một màu để khách lọc được.";return}
+  const thua=laAlb()?anhThua().length:0;
+  if(thua&&!confirm(`Còn ${thua} ảnh chưa dán vào trang nào. Lưu xong, ${thua} ảnh này sẽ bị xóa khỏi album và không lấy lại được. Vẫn lưu?`))return;
   const nhan=b.textContent;b.disabled=true;b.textContent="Đang lưu…";let moi="";const D=dang;D.ban=true;$("#huy").disabled=true;
   try{
     if(laAlb())await luuAlb(ten,b);else{
@@ -129,16 +133,17 @@ F.addEventListener("submit",async e=>{
 const TOI=60,laAlb=()=>F.loai.value=="Album",ADS=$("#alb-ds");
 const chuaBat=()=>KHO.THAT&&DS.length&&!("anh" in DS[0]); // bảng chưa có chỗ chứa album
 const boXem=x=>{if(x.xem){URL.revokeObjectURL(x.xem);x.xem=""}};
-function doiLoai(){const a=laAlb();F.classList.toggle("la-album",a);$("#sua-tieu").textContent=(dang.ma?"Sửa ":"Thêm ")+(a?"album ảnh":"tác phẩm");
+function doiLoai(){const a=laAlb();F.classList.toggle("la-album",a);SUA.classList.toggle("rong",a);if(a)veSo();$("#sua-tieu").textContent=(dang.ma?"Sửa ":"Thêm ")+(a?"album ảnh":"tác phẩm");
   F.querySelector(".loi").textContent=a&&chuaBat()?KHO.CHUA_ALBUM:""}
 F.addEventListener("change",e=>{if(e.target.name=="loai")doiLoai()});
 function veAlb(){
   $("#alb-dem").textContent=dang.alb.length?`${dang.alb.length} ảnh`:"Chưa có ảnh nào.";
   ADS.innerHTML=dang.alb.map((x,k)=>{if(x.blob)x.xem||=URL.createObjectURL(x.blob);const n=k+1;return`<li draggable="true" data-k="${k}"${x==dang.bia?' class="bia"':""}><img src="${esc(x.xem||x.img)}" alt="Ảnh ${n}" draggable="false">
     <input data-chu maxlength="140" value="${esc(x.chu)}" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú ảnh ${n}">
-    <span><button type="button" data-d="-1" aria-label="Đưa ảnh ${n} lên trước"${k?"":" disabled"}>←</button><button type="button" data-d="1" aria-label="Đưa ảnh ${n} ra sau"${n<dang.alb.length?"":" disabled"}>→</button><button type="button" data-bia aria-pressed="${x==dang.bia}">Bìa</button><button type="button" data-bo aria-label="Bỏ ảnh ${n}">Bỏ</button></span></li>`}).join("")}
+    <span><button type="button" data-d="-1" aria-label="Đưa ảnh ${n} lên trước"${k?"":" disabled"}>←</button><button type="button" data-d="1" aria-label="Đưa ảnh ${n} ra sau"${n<dang.alb.length?"":" disabled"}>→</button><button type="button" data-bia aria-pressed="${x==dang.bia}">Bìa</button><button type="button" data-bo aria-label="Bỏ ảnh ${n}">Bỏ</button></span></li>`}).join("");veSo()}
 const doiCho=(a,b)=>{const[x]=dang.alb.splice(a,1);dang.alb.splice(b,0,x);veAlb()};
 ADS.addEventListener("input",e=>{if("chu" in e.target.dataset)dang.alb[e.target.closest("li").dataset.k].chu=e.target.value});
+ADS.addEventListener("change",e=>{if("chu" in e.target.dataset)veSo()});
 ADS.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("input"))e.preventDefault()});
 ADS.addEventListener("click",e=>{const b=e.target.closest("button"),k=+e.target.closest("li")?.dataset.k;if(!b||dang.ban)return;const x=dang.alb[k];
   if(b.dataset.d){const j=k+ +b.dataset.d;doiCho(k,j);const q=`li[data-k="${j}"] `;(ADS.querySelector(q+`[data-d="${b.dataset.d}"]:not(:disabled)`)||ADS.querySelector(q+"[data-bia]")).focus()}
@@ -150,21 +155,27 @@ ADS.addEventListener("dragover",e=>{if(keoAlb<0)return;e.preventDefault();const 
 ADS.addEventListener("drop",e=>{if(keoAlb<0)return;e.preventDefault();const li=e.target.closest("li"),a=keoAlb;keoAlb=-1;if(li&&+li.dataset.k!=a)doiCho(a,+li.dataset.k);else veAlb()});
 ADS.addEventListener("dragend",()=>{if(keoAlb>=0){keoAlb=-1;veAlb()}});
 
-$("#file-alb").addEventListener("change",async e=>{
-  const D=dang,l=F.querySelector(".loi"),b=$("#luu"),het=[...e.target.files],hong=[];e.target.value="";if(!het.length)return;
-  const cho=TOI-D.alb.length,fs=het.slice(0,Math.max(0,cho));l.textContent="";b.disabled=e.target.disabled=true;
+$("#file-alb").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";nhapAnh(f)});
+async function nhapAnh(het){
+  const D=dang,l=F.querySelector(".loi"),b=$("#luu"),o=$("#file-alb"),hong=[],moi=[];if(!het.length)return;
+  const cho=TOI-D.alb.length,fs=het.slice(0,Math.max(0,cho));l.textContent="";b.disabled=o.disabled=true;
+  const V=D.taiVao,truoc=D.so;D.taiVao=false;if(V){nhoLai();chot()} // tải từ phần dựng trang thì ảnh vào thẳng trang đang mở
   for(const[i,f]of fs.entries()){
     if(D.dong)break;$("#alb-dem").textContent=`Đang chuẩn bị ảnh ${i+1}/${fs.length}…`;
-    try{if(!/^image\/(jpeg|png|webp)$/.test(f.type))throw 0;const x={...await chuanBi(f,true),chu:""};if(D.dong)break;D.alb.push(x);D.bia||=x}catch{hong.push(f.name)}}
-  b.disabled=e.target.disabled=false;if(D.dong)return;veAlb();tuNhan();
-  l.textContent=[het.length>fs.length&&`Album tối đa ${TOI} ảnh, bỏ bớt ${het.length-fs.length} ảnh cuối.`,hong.length&&`Không đọc được: ${hong.join(", ")}. Chỉ nhận JPG, PNG, WebP.`].filter(Boolean).join(" ")});
+    try{if(!/^image\/(jpeg|png|webp)$/.test(f.type))throw 0;const x={...await chuanBi(f,true),chu:""};if(D.dong)break;D.alb.push(x);moi.push(x);D.bia||=x}catch{hong.push(f.name)}}
+  b.disabled=o.disabled=false;if(D.dong)return;
+  if(V){moi.forEach((x,i)=>danAnh(x,i||V===true?undefined:V));if(!moi.length){D.so=truoc;D.lui.pop()}}
+  veAlb();tuNhan();
+  l.textContent=[het.length>fs.length&&`Album tối đa ${TOI} ảnh, bỏ bớt ${het.length-fs.length} ảnh cuối.`,hong.length&&`Không đọc được: ${hong.join(", ")}. Chỉ nhận JPG, PNG, WebP.`].filter(Boolean).join(" ")}
 
 async function luuAlb(ten,b){ // tải 3 ảnh một lượt; mất mạng giữa chừng thì bấm lưu lại, ảnh đã tải không phải tải lại
-  const D=dang,cho=D.alb.filter(x=>!x.img),tong=cho.length;let xong=0,loi=null;
+  const D=dang,thua=anhThua(),giu=D.alb.filter(x=>!thua.includes(x)),so=D.so?.length?raSo():null; // ảnh không dán vào trang nào thì không tải lên, có sẵn thì xóa sau khi lưu
+  so?.forEach(p=>p.v.forEach(m=>{if(m.k=="anh")m.i=giu.indexOf(D.alb[m.i])}));
+  const cho=giu.filter(x=>!x.img),tong=cho.length;let xong=0,loi=null;
   const lam=async()=>{for(let x;!loi&&(x=cho.shift());){b.textContent=`Đang tải ảnh ${xong+1}/${tong}…`;try{x.img=await KHO.taiAnh(x.blob,x.duoi);D.daTai.add(x.img);xong++}catch(e){loi=e}}};
   await Promise.all([lam(),lam(),lam()]);if(loi)throw new Error(`${loi.message} Đã tải ${xong}/${tong} ảnh, bấm lưu để tải tiếp.`);
   b.textContent="Đang lưu…";
-  const tp={loai:"Album",ten,credit:F.credit.value.trim(),mau:D.mau,img:D.bia.img,tiet:[],anh:D.alb.map(x=>({img:x.img,chu:(x.chu||"").trim(),r:x.r||1}))},moi=!D.ma;
+  const tp={loai:"Album",ten,credit:F.credit.value.trim(),mau:D.mau,img:D.bia.img,tiet:[],anh:[...giu.map(x=>({img:x.img,chu:(x.chu||"").trim(),r:x.r||1})),...(so||D.kieuSo?[{...(so&&{so}),...(D.kieuSo&&{kieu:D.kieuSo})}]:[])]},moi=!D.ma;
   if(D.ma)tp.ma=D.ma;else tp.thu_tu=DS.reduce((m,t)=>Math.max(m,(t.thu_tu??0)+1),0);
   await KHO.luu(tp);
   const con=new Set(tp.anh.map(x=>x.img));for(const u of new Set([...D.goc,...D.daTai]))if(!con.has(u))KHO.xoaAnh(u).catch(()=>{}); // ảnh bị bỏ khỏi album
@@ -179,7 +190,7 @@ KHO.ai().then(u=>u?moQuanLy(u):moVao()).catch(()=>moVao());
 let gdChon=GIAO_DIEN.k;
 function veGd(){
   $("#gd-ds").innerHTML=Object.entries(GIAO_DIEN.B).map(([i,c])=>`<label style="background:${c.nen};color:${c.chu}"><input type="radio" name="gd" value="${i}"${i==gdChon?" checked":""}>
-    <b>TheRedOne</b><span class="gd-dai">${[c.canh?c.canh.troi[3]:c.the,c.do,c.vien,c.muc||c.chu].map(x=>`<i style="background:${x}"></i>`).join("")}</span><span class="gd-ten">${esc(c.ten)}<small style="color:${c.mo}">${esc(c.kieu)}${i==GIAO_DIEN.k?" · đang dùng":""}</small></span></label>`).join("");
+    <b>RedOne</b><span class="gd-dai">${[c.canh?c.canh.troi[3]:c.the,c.do,c.vien,c.muc||c.chu].map(x=>`<i style="background:${x}"></i>`).join("")}</span><span class="gd-ten">${esc(c.ten)}<small style="color:${c.mo}">${esc(c.kieu)}${i==GIAO_DIEN.k?" · đang dùng":""}</small></span></label>`).join("");
   veGdNut()}
 function veGdNut(){$("#gd-luu").disabled=gdChon==GIAO_DIEN.k;$("#gd-xem").href="index.html?mau="+gdChon}
 $("#gd-ds").addEventListener("change",e=>{gdChon=+e.target.value;GIAO_DIEN.ap(gdChon);$("#gd-bao").textContent="";veGdNut()});

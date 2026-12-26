@@ -6,7 +6,8 @@ const anh=t=>`<span class="anh ${t.loai!="Poster"?"vuong":""}" style="--c:${MAU[
 const TT={ds:TRANH,tuong:false,mo:null,cham:-1}; // trạng thái: danh sách đang hiện, xem tất cả, tranh đang mở, chi tiết đang soi
 const CT=$("#ct"); let mau="";
 
-function den(i,muot){ // tới chặng thứ i: 0 là mở đầu, 1 là tranh đầu tiên
+const DAU=2; // chặng của tranh đầu tiên: 0 là tên trang, 1 là lời chào
+function den(i,muot){ // tới chặng thứ i
   H.style.scrollSnapType="none"; scrollTo({top:i*$("#dau").offsetHeight,behavior:muot?"smooth":"instant"}); setTimeout(()=>H.style.scrollSnapType="",muot?1200:300)}
 
 const sang=(s,q)=>{s=String(s).normalize("NFC");const i=q?bo(s).indexOf(q):-1; // tô sáng phần chữ khớp
@@ -37,20 +38,20 @@ function ve(dau){
   $(".o-tim").classList.toggle("khong-thay",loc&&!n);
   if(!dau){$("#ds").classList.add("hien");if(id!=truocDs)TT.bung=performance.now()} // tranh cháy hiện lại, sao lướt như đang bay tới
   truocDs=id;$$("#ds .chu b").forEach(b=>thay.observe(b));
-  if(!dau)den(1);
+  if(!dau)den(DAU);
 }
 function tuong(bat){TT.tuong=bat;H.classList.toggle("tuong",bat);const n=$("#nut-tuong");n.setAttribute("aria-pressed",bat);n.textContent=bat?"Xem từng tranh":"Xem tất cả"}
 
 function mo(i){
   i=(i+TT.ds.length)%TT.ds.length; const t=TT.ds[i];
-  if(t.loai=="Album"){if(CT.open)CT.close();if(!TT.tuong)den(i+1);return moAlbum(t)}
+  if(t.loai=="Album"){if(CT.open)CT.close();if(!TT.tuong)den(i+DAU);return moAlbum(t)}
   TT.mo=t.id; TT.cham=-1;
   const nut=t.tiet.map((x,k)=>`<button class="cham" data-k="${k}" style="--k:${k}" aria-label="Chi tiết ${k+1}">${k+1}</button>`).join("");
   const mui=`<svg class="mui" aria-hidden="true">${t.tiet.map((x,k)=>`<g data-k="${k}" style="--k:${k}"><path class="vien"/><path class="net"/></g>`).join("")}</svg>`;
   CT.innerHTML=`<button class="dong">Đóng</button><div class="ct-anh"><div class="khung">${anh(t)}</div>${mui}${nut}</div><div class="ct-chu"><h2 id="ct-ten">${esc(t.ten)}</h2><p><em>${esc(t.credit)}</em></p><div class="ma-mau" role="group" aria-label="Màu chủ đạo, bấm để chép mã"></div><ol>${t.tiet.map((x,k)=>`<li><button data-k="${k}" aria-pressed="false">${esc(x.chu)}</button></li>`).join("")}</ol><p class="ct-di"><button data-b="-1">← Trước</button><button data-b="1">Sau →</button></p></div>`;
   giaiMa(CT.querySelector("#ct-ten"));hienMa(t);
   if(!CT.open){CT.showModal();H.classList.add("dang-mo");requestAnimationFrame(theoPhang)}
-  CT.scrollTop=0; if(!TT.tuong)den(i+1);
+  CT.scrollTop=0; if(!TT.tuong)den(i+DAU);
 }
 // Mã màu chủ đạo của tranh: đọc từ ảnh lúc mở (mau-anh.js), nhớ lại cho lần sau. Không đọc được thì ẩn
 const MA=new Map();

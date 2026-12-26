@@ -33,7 +33,7 @@ c.rgb+=vec3(1.,.93,.85)*uGl.y*((1.-smoothstep(0.,.17,abs(vMapUv.x*.8+vMapUv.y*.6
   const vai=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;return x};
 
   // Kiểu cổ điển: giấy cũ, bản đồ sao vẽ mực, khung chạm. Tất cả vẽ bằng code
-  const CD=!!BM.coDien,PH=!!BM.phucHung,MC=BM.canh,LE=CD?.215:0;let banDo=null,m0=null;
+  const CD=!!BM.coDien,PH=!!BM.phucHung,MC=BM.canh;let banDo=null,m0=null;
   if(CD){
     s.background=PH?vai(1280,800,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);for(const[k,c]of[0,.3,.46,.56,.64,1].map((k,i)=>[k,MC.troi[i]]))q.addColorStop(k,c);g.fillStyle=q;g.fillRect(0,0,w,h);
       for(let i=0;i<70;i++){const x=Math.random()*w,y=h*(.1+Math.random()*.5),r=60+Math.random()*230,z=g.createRadialGradient(0,0,0,0,0,r),c=MC.may[y>h*.42?0:Math.random()<.5?1:2];z.addColorStop(0,`rgba(${c},.075)`);z.addColorStop(1,`rgba(${c},0)`);g.save();g.translate(x,y);g.scale(1.7,.5);g.fillStyle=z;g.fillRect(-r,-r,r*2,r*2);g.restore()} // mây đêm quét kiểu sơn dầu
@@ -52,47 +52,11 @@ c.rgb+=vec3(1.,.93,.85)*uGl.y*((1.-smoothstep(0.,.17,abs(vMapUv.x*.8+vMapUv.y*.6
           if(i<n-1){const b=a0+(ng()-.5)*3,l=60+ng()*70,Q=[P[0]+Math.cos(b)*l,P[1]+Math.sin(b)*l],e=16/l;g.lineWidth=1.6;g.beginPath();g.moveTo(P[0]+(Q[0]-P[0])*e,P[1]+(Q[1]-P[1])*e);g.lineTo(Q[0]-(Q[0]-P[0])*e,Q[1]-(Q[1]-P[1])*e);g.stroke();P=Q}}}
     }),transparent:true,opacity:.4,depthWrite:false,depthTest:PH,fog:false});
     m0=m;banDo=new T.Mesh(new T.PlaneGeometry(1,1),m);banDo.renderOrder=-4;s.add(banDo)}
-  // Khung gỗ thếp vàng chạm nổi: tính độ cao từng điểm (gờ ngoài, dải lá nguyệt quế, lòng máng gỗ, hàng hạt) rồi chiếu sáng, nên nghiêng tới đâu vàng ánh tới đó
   const anhSo=(d,w,h)=>{const x=new T.DataTexture(d,w,h);x.wrapS=x.wrapT=T.RepeatWrapping;x.magFilter=T.LinearFilter;x.minFilter=T.LinearMipmapLinearFilter;x.generateMipmaps=true;x.anisotropy=8;x.needsUpdate=true;return x};
-  const hoaVan=CD?(()=>{const W=256,H=144,cung=x=>Math.sqrt(Math.max(0,1-x*x)),sm=(a,b,x)=>mem((x-a)/(b-a)); // ngang: từ mép ngoài vào trong; dọc: một chiếc lá, bốn hạt
-    const cao=(t,f)=>{if(t<.08)return[.4*cung(1-t/.08),.7,0];
-      if(t<.46){const x=(t-.27)/.19,v=Math.abs(x/.98);let r=0;for(let k=0;k<3;k++){const o=(f+1-k*.5)/1.5;if(o<0||o>1)continue;const w=(k==1?.98:.92)*Math.sin(Math.PI*o**.72)**.75,e=v/Math.max(w,.01);
-          if(e<1)r=Math.max(r,(1-e*e*.55)*(.55+.45*o)*(1-sm(.62,1,e))-.24*(1-sm(0,.16,v))*(1-sm(.7,.98,o))-.07*(.5+.5*Math.sin((v*1.4-o)*15))*sm(.15,.5,e))}return[.36+.2*cung(x)+.24*r,sm(.05,.6,r),0]}
-      if(t<.5)return[.27,.12,0];if(t<.76){const u=1-(t-.5)/.26;return[.17+.3*u*u,.45+.55*u,1]}if(t<.8)return[.24,.6,0];
-      if(t<.91){const h=cung(Math.min(1,Math.hypot(((f*4)%1-.5)*.14,t-.855)/.055));return[.17+.08*h,.1+.9*h,0]}return[.24-.9*(t-.91),.75,0]};
-    const C=[],d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++)C.push(cao((x+.5)/W,(y+.5)/H));
-    const m=v=>Math.max(0,Math.min(255,127.5+Math.max(-2.2,Math.min(2.2,v))/4.4*255));
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=C[y*W+Math.max(0,x-3)],b=C[y*W+Math.min(W-1,x+3)],e=C[(y+H-3)%H*W+x],g=C[(y+3)%H*W+x];d.set([m((b[0]-a[0])*W/(Math.min(W-1,x+3)-Math.max(0,x-3))),m((g[0]-e[0])*H/6/.56),C[i][1]*255,C[i][2]*255],i*4)}
-    const t=anhSo(d,W,H);t.wrapS=T.ClampToEdgeWrapping;return t})():null;
-  const taoKhung=()=>new T.ShaderMaterial({transparent:true,uniforms:{uK:{value:new T.Vector2()},uO:{value:1},uS:{value:1},uGo:{value:new T.Color(BM.khungGo||"#4a2a1c")},uAm:{value:PH?1:.35},uHv:{value:hoaVan}},
-    vertexShader:"varying vec2 vP;varying vec3 vN,vX,vY,vV;void main(){vP=position.xy;mat3 m=mat3(modelMatrix);vX=normalize(m[0]);vY=normalize(m[1]);vN=normalize(m[2]);vec4 w=modelMatrix*vec4(position,1.);vV=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
-    fragmentShader:`uniform vec2 uK;uniform float uO,uS,uAm;uniform sampler2D uHv;float uPx;uniform vec3 uGo;varying vec2 vP;varying vec3 vN,vX,vY,vV;const float LE=${LE.toFixed(3)};
-float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
-vec3 to(vec2 p,vec3 V){vec2 q=uK-abs(p);bool ng=q.y<q.x;float t=min(q.x,q.y)/LE,doc=ng?p.x:p.y,L=(ng?uK.x:uK.y)-.27*LE,nhip=L/max(2.,floor(L/(LE*.56)+.5));
-  vec4 k0=texture2D(uHv,vec2(t,abs(doc)/nhip));vec2 m=(k0.rg-.5)*4.4*vec2(-1.,1.);vec3 c=vec3(0.,k0.b,k0.a);vec2 g=ng?vec2(m.y*sign(p.x),m.x*sign(p.y)):vec2(m.x*sign(p.x),m.y*sign(p.y));
-  float n1=nz(p*23.),n2=nz(p*90.),mon=smoothstep(.6,.85,n1*.6+n2*.4)*smoothstep(.55,.95,c.y);g+=(vec2(nz(p*140.),nz(p*140.+9.))-.5)*.16;g=clamp(g,-2.2,2.2);
-  vec3 N=normalize(vN-vX*g.x-vY*g.y),R=reflect(-V,N),L1=normalize(vec3(-.45,.8,.6)),L2=normalize(vec3(.15,-.75,.65));
-  float k=max(dot(R,L1),0.),d=max(dot(N,L1),0.),am=max(dot(R,L2),0.);
-  float sg=.1+.2*(.5+.5*R.y)+.62*pow(k,3.)+.9*pow(k,22.)+.3*d;
-  vec3 V1=mix(vec3(.3,.13,.04),vec3(.78,.5,.19),smoothstep(.1,.75,sg));V1=mix(V1,vec3(1.,.86,.56),smoothstep(.8,1.7,sg));
-  vec3 vang=V1*sg+vec3(1.,.42,.14)*pow(am,4.)*.22*uAm;
-  vang=mix(vang,vec3(.2,.045,.022)*(.35+d+.6*pow(k,10.)),mon*.7); // vàng mòn lộ lớp đất son đỏ
-  vang*=mix(.16,1.,smoothstep(0.,.75,c.y))*(.82+.3*n1);
-  vec2 b=abs(uK-abs(p)).y<abs(uK-abs(p)).x?p:p.yx;float tho=nz(b*vec2(5.,120.))*.6+nz(b*vec2(14.,300.))*.4;
-  vec3 go=uGo*(.35+.5*tho)*(.35+1.1*d)+vec3(1.,.85,.62)*(.05*pow(k,4.)+.3*pow(k,40.))+vec3(1.,.4,.15)*pow(am,5.)*.05*uAm;go*=mix(.35,1.,c.y);
-  return mix(vang,go,c.z);}
-void main(){vec2 q=uK-abs(vP),dx=dFdx(vP)*.25,dy=dFdy(vP)*.25;float t=min(q.x,q.y);uPx=4.*max(length(dx),length(dy));
-  float a=.62*exp(-max(uK.y-LE-vP.y,0.)/.035)+.42*exp(-max(uK.x-LE+vP.x,0.)/.028)+.25*exp(-max(min(uK.x-LE-vP.x,uK.y-LE+vP.y),0.)/.01);a=min(a,.75); // bóng khung đổ lên mép tranh
-  float co=clamp((LE-t)/uPx+.5,0.,1.);if(co<=0.){if(a<.004)discard;gl_FragColor=vec4(.01,.006,.004,a*uO);return;}
-  vec3 c=to(vP,normalize(vV));
-  gl_FragColor=vec4(mix(vec3(.01,.006,.004),c*uS,co),mix(a,clamp(t/uPx,0.,1.),co)*uO);
-  #include <colorspace_fragment>
-}`});
+  // Tranh treo không khung, chỉ có bóng đổ mềm phía sau
   const mBong=CD?vai(256,256,(g,w)=>{g.filter="blur(16px)";g.fillStyle=PH?MC.bong:"#1f140b";g.fillRect(34,34,w-68,w-68)}):null;
-  const dongKhung=m=>{if(!CD)return;const w=m.w*m.m.scale.x,h=m.h*m.m.scale.y;if(m.fr){m.fr.geometry.dispose();m.bong.geometry.dispose();m.g.remove(m.fr,m.bong)}
-    const f=m.fr?.material||taoKhung(),b=m.bong?.material||new T.MeshBasicMaterial({map:mBong,transparent:true,depthWrite:false});f.uniforms.uK.value.set(w/2+LE,h/2+LE);
-    m.fr=new T.Mesh(new T.PlaneGeometry(w+2*LE,h+2*LE),f);m.fr.position.z=.05;m.fr.renderOrder=3;m.bong=new T.Mesh(new T.PlaneGeometry((w+2*LE)*1.42,(h+2*LE)*1.36),b);m.bong.position.set(.07,-.12,-.12);m.bong.renderOrder=2;m.g.add(m.fr,m.bong)};
+  const doBong=m=>{if(!CD)return;const w=m.w*m.m.scale.x,h=m.h*m.m.scale.y;if(m.bong){m.bong.geometry.dispose();m.g.remove(m.bong)}
+    m.bong=new T.Mesh(new T.PlaneGeometry(w*1.42,h*1.36),m.bong?.material||new T.MeshBasicMaterial({map:mBong,transparent:true,depthWrite:false}));m.bong.position.set(.06,-.1,-.12);m.bong.renderOrder=2;m.g.add(m.bong)};
 
   // Kiểu Phục Hưng: hai hàng cột đá có vòm chạy về cuối lối, nền gạch phối cảnh, đèn lồng cam dưới chân tranh, trăng xanh từ trên
   let den=null,hanh=null,trang=null;const O=4; // O: khoảng cách hai cột
@@ -189,7 +153,7 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
       troC[a]=f;troC[a+1]=f*(.5+.35*c*c);troC[a+2]=f*(.25+.3*c)}
     gTro.attributes.position.needsUpdate=gTro.attributes.color.needsUpdate=true};
   // Tên web
-  const mTen=new T.MeshBasicMaterial({map:vai(2048,560,(g,w,h)=>{if(PH){const q=g.createLinearGradient(0,h*.1,0,h*.9);MC.ten.forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q}else g.fillStyle=BM.chu;g.textAlign="center";g.textBaseline="alphabetic";let c=440;do g.font=`${c-=8}px "Asther","Palatino Linotype","Times New Roman",serif`;while(g.measureText("TheRedOne").width>w*.96);g.fillText("TheRedOne",w/2,h*.8)}),transparent:true,depthWrite:false});
+  const mTen=new T.MeshBasicMaterial({map:vai(2048,560,(g,w,h)=>{if(PH){const q=g.createLinearGradient(0,h*.1,0,h*.9);MC.ten.forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q}else g.fillStyle=BM.chu;g.textAlign="center";g.textBaseline="alphabetic";let c=440;do g.font=`${c-=8}px "Asther","Palatino Linotype","Times New Roman",serif`;while(g.measureText("RedOne").width>w*.96);g.fillText("RedOne",w/2,h*.8)}),transparent:true,depthWrite:false});
   const uTen=ao(mTen,[33,9]),ten=new T.Mesh(new T.PlaneGeometry(1,560/2048),mTen),tenSoi=new T.Mesh(ten.geometry,mTen); ten.renderOrder=5;tenSoi.renderOrder=-2;s.add(ten,tenSoi);
 
   const khungTrong=t=>vai(1024,t.loai!="Poster"?1024:1536,(g,w,h)=>{ // khung trống có dấu cắt như bản in
@@ -201,9 +165,9 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
   const tai=[],doi=[],mon=TRANH.map((t,i)=>{
     const w=t.loai!="Poster"?2.3:2,h=t.loai!="Poster"?2.3:3,mat=new T.MeshBasicMaterial({map:t.img?TAM:khungTrong(t),transparent:true}),mep=new T.MeshBasicMaterial({color:BM.mep,transparent:true}),g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(w,h,.08),[mep,mep,mep,mep,mat,mep]),soi=new T.Group(),ms=m.clone(); m.renderOrder=3; ms.renderOrder=-1;
     g.add(m);soi.add(ms);s.add(g,soi);
-    if(t.img){const lam=()=>veAnh(t.img,innerWidth<800?1400:2048).then(b=>{const x=new T.Texture(b);x.flipY=false;x.needsUpdate=true;x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;mat.map.dispose();mat.map=x;const q=x.image.width/x.image.height/(w/h);m.scale.set(Math.min(1,q),Math.min(1,1/q),1);ms.scale.copy(m.scale);dongKhung(mon[i]);r.initTexture(x)}).catch(e=>{console.warn(e);mat.map=khungTrong(t)});if(tai.length<3)tai.push(lam());else doi.push([lam,i])}
+    if(t.img){const lam=()=>veAnh(t.img,innerWidth<800?1400:2048).then(b=>{const x=new T.Texture(b);x.flipY=false;x.needsUpdate=true;x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;mat.map.dispose();mat.map=x;const q=x.image.width/x.image.height/(w/h);m.scale.set(Math.min(1,q),Math.min(1,1/q),1);ms.scale.copy(m.scale);doBong(mon[i]);r.initTexture(x)}).catch(e=>{console.warn(e);mat.map=khungTrong(t)});if(tai.length<3)tai.push(lam());else doi.push([lam,i])}
     const u=ao(mat,t.loai!="Poster"?[8,8]:[6,9]);
-    return{t,w,h,g,m,soi,ms,mat,mep,u,o:i+1,an:0,sg:0,to:1,lo:0,nx:0,ny:0,gn:0,tich:0}});mon.forEach(dongKhung);if(CD){san.visible=chum.visible=false;khoi.visible=PH}
+    return{t,w,h,g,m,soi,ms,mat,mep,u,o:i+DAU,an:0,sg:0,to:1,lo:0,nx:0,ny:0,gn:0,tich:0}});mon.forEach(doBong);if(CD){san.visible=chum.visible=false;khoi.visible=PH}
 
   let rong,dist,lech,cao,net=Math.min(devicePixelRatio,1.75);
   const co=()=>{const a=innerWidth/innerHeight;r.setPixelRatio(net);r.setSize(innerWidth,innerHeight);cam.aspect=a;cam.updateProjectionMatrix();
@@ -226,24 +190,24 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
   // Làm nóng dưới màn chờ: nạp hết tranh và shader vào card hình để lúc cuộn không bị khựng
   try{await Promise.race([Promise.all(tai.slice(0,3)),new Promise(x=>setTimeout(x,9000))]);CHO.them(20);await r.compileAsync(s,cam);cam.position.set(0,0,6);r.render(s,cam)}catch(e){console.warn(e)}
   CHO.them(17);let em=0,batDau=0,tam=1;
-  CHO.mo.then(async()=>{await new Promise(x=>setTimeout(x,1500));while(doi.length){let k=0;doi.forEach((x,j)=>{if(Math.abs(x[1]+1-tam)<Math.abs(doi[k][1]+1-tam))k=j});await doi.splice(k,1)[0][0]();await new Promise(x=>setTimeout(x,30))}}); // các tranh còn lại: tranh gần chỗ đang xem trước
+  CHO.mo.then(async()=>{await new Promise(x=>setTimeout(x,1500));while(doi.length){let k=0;doi.forEach((x,j)=>{if(Math.abs(x[1]+DAU-tam)<Math.abs(doi[k][1]+DAU-tam))k=j});await doi.splice(k,1)[0][0]();await new Promise(x=>setTimeout(x,30))}}); // các tranh còn lại: tranh gần chỗ đang xem trước
 
   r.setAnimationLoop(luc=>{
     if(TT.album){truoc=luc;return} // album đang che kín
     const dt=Math.min(.1,(luc-truoc)/1000);truoc=luc;
-    tam=TT.mo!=null?TT.mo+1:p;if(t0==Infinity){batDau||=luc;em=dt<.024?em+1:0;if(em>20||luc-batDau>3000)CHO.xong()} // khung hình đều rồi mới mở
+    tam=TT.mo!=null?TT.mo+DAU:p;if(t0==Infinity){batDau||=luc;em=dt<.024?em+1:0;if(em>20||luc-batDau>3000)CHO.xong()} // khung hình đều rồi mới mở
     if(dt>.034&&++cham>(t0==Infinity?12:40)&&net>.75){net=Math.max(.75,net*.75);cham=0;r.setPixelRatio(net)} // máy yếu thì giảm độ nét cho mượt
     const e=k=>1-Math.exp(-dt*k),ds=TT.ds,n=ds.length,a=innerWidth/innerHeight,dich=scrollY/$("#dau").offsetHeight,dangMo=TT.mo!=null;
     p+=(dich-p)*e(5);mx+=(tx-mx)*e(4);my+=(ty-my)*e(4);w+=((TT.tuong?1:0)-w)*e(3.2);x+=((dangMo?1:0)-x)*e(3.5);
     const cz=-p*CACH,SAN=tron(rong?-1.62:cao-1.66,-7,mem(w));
     cam.position.set(mx*.7*(1-w*.5),.25-my*.4,cz+dist);nhin.set(mx*.2,.05,cz-2);
 
-    const els=$$(".man"),ben=k=>lech*Math.cos(Math.PI*(k-1));
+    const els=$$(".man"),ben=k=>lech*Math.cos(Math.PI*(k-DAU));
     mon.forEach((m,i)=>{
-      const j=ds.indexOf(m.t),co=j>=0,nay=TT.mo===m.t.id; if(TT.bung!==m.bung){m.bung=TT.bung;if(co&&m.an<.5)m.lo=Math.min(m.lo,.25)} if(co)m.o+=(j+1-m.o)*e(4); m.an+=((co?0:1)-m.an)*e(3.5);
+      const j=ds.indexOf(m.t),co=j>=0,nay=TT.mo===m.t.id; if(TT.bung!==m.bung){m.bung=TT.bung;if(co&&m.an<.5)m.lo=Math.min(m.lo,.25)} if(co)m.o+=(j+DAU-m.o)*e(4); m.an+=((co?0:1)-m.an)*e(3.5);
       q.copy(m.g.position).project(cam);const ok=m.g.visible&&Math.abs(q.z)<1&&Number.isFinite(q.x+q.y),hx=ok?tx*2-q.x:0,hy=ok?-ty*2-q.y:0,gan=ok?mem(1.15-Math.hypot(hx*a*.75,hy)*1.1):0; // chuột càng gần tranh, tranh càng nghiêng theo
       m.nx+=(hx*gan-m.nx)*e(6);m.ny+=(hy*gan-m.ny)*e(6);m.gn+=(gan-m.gn)*e(5);
-      const d=m.o-p,ra=mem(-d*1.15),vao=kep(d),troi=Math.sin(luc/1500+i)*.035,si=Math.sign(Math.cos(Math.PI*(m.o-1)))||1;
+      const d=m.o-p,ra=mem(-d*1.15),vao=kep(d),troi=Math.sin(luc/1500+i)*.035,si=Math.sign(Math.cos(Math.PI*(m.o-DAU)))||1;
       let lo=kep(1.9-d*1.1)*mem(p*2.4-.25)/* màn đầu chỉ có chữ, cuộn xuống tranh mới hiện */,X=ben(m.o)+ra*(rong?si*1.6:3.2),Y=cao+troi,Z=-m.o*CACH,ry=mx*.35-vao*si*.5-ra*(rong?si:1)*1.1,rx=my*.15,tl=1,sg=tron(CD?.8:.1,1,mem(1.25-Math.abs(d)*1.3));if(CD)lo*=mem((1-d)*2.1); // kiểu cổ: tranh kế tiếp chưa hiện để không nằm dưới chữ
       if(w>.002&&co){const o=oTuong(j,n,m.h),k=mem(w*1.5-j/Math.max(n,1)*.45),el=els[j],cham=el?.matches(":hover,:focus-visible");lo=Math.max(lo,k);
         X=tron(X,o.x,k);Y=tron(Y,o.y,k);Z=tron(Z,cz+dist+o.z,k);ry=tron(ry,o.ry+mx*.1,k);tl=tron(1,o.tl,k);sg=tron(sg,cham?1:.82,k);m.to+=((cham?1.06:1)-m.to)*e(8)}else m.to=1;
@@ -252,7 +216,7 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
       Y+=m.an*m.an*3;if(nay)lo=1;lo*=1-m.an;if(m.g.visible&&m.lo-lo>.08&&m.lo>.05&&(dangMo||m.an>.02)){m.tich+=(m.lo-lo)*dt*300;const k=m.tich|0;if(k){m.tich-=k;phun(m,k)}}m.lo+=(lo-m.lo)*e(2.6);m.u.uLo.value=m.lo;sg*=1-m.an;m.sg+=(sg-m.sg)*e(7);
       m.g.visible=m.an<.97&&(w>.02||(d>-1&&d<3.2)||nay);
       m.g.position.set(X,Y,Z);m.g.rotation.set(rx,ry,0);m.g.scale.setScalar(tl*m.to);
-      const mo=w>.02&&!dangMo&&x<.01?1:(nay?1:(1-mem((d-1.15)/.8)*(1-w))*(1-mem(x*2-1)));m.u.uGl.value.set(.8-m.nx*1.5+mx*.3,(.03+m.gn*.2)*(1-x*.85));m.mat.opacity=mo;m.mep.opacity=CD?0:mo*mem(m.lo*1.4-.4);if(mo<.01)m.g.visible=false;if(m.fr){const o=mo*mem(m.lo*1.7-.35);m.fr.material.uniforms.uO.value=o;m.fr.material.uniforms.uS.value=m.sg;m.bong.material.opacity=o*.62}
+      const mo=w>.02&&!dangMo&&x<.01?1:(nay?1:(1-mem((d-1.15)/.8)*(1-w))*(1-mem(x*2-1)));m.u.uGl.value.set(.8-m.nx*1.5+mx*.3,(.03+m.gn*.2)*(1-x*.85));m.mat.opacity=mo;m.mep.opacity=CD?0:mo*mem(m.lo*1.4-.4);if(mo<.01)m.g.visible=false;if(m.bong)m.bong.material.opacity=mo*mem(m.lo*1.7-.35)*.62;
       m.soi.visible=m.g.visible&&w<.9&&!CD;m.soi.position.set(X,2*SAN-Y,Z);m.soi.rotation.set(-rx,ry,0);m.soi.scale.set(tl,-tl,tl);
       m.mat.color.setScalar(m.sg);m.mep.color.set(BM.mep).multiplyScalar(.3+m.sg*.7);
     });
@@ -267,7 +231,7 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
     cam.lookAt(nhin);
 
     // Đèn theo tranh đang xem; ở màn đầu và phần Liên hệ thì về giữa
-    const giua=1-mem(p)+mem(p-n),lx=tron(ben(p),0,kep(giua)),an=1-w;
+    const giua=1-mem(p-1)+mem(p-1-n),lx=tron(ben(p),0,kep(giua)),an=1-w;
     quang.position.set(lx,.3+cao,cz-3.5);mQuang.opacity=(PH?.07:CD?.3:BM.luc)*(1-x*.45)*(1-w*.55);
     chum.position.set(lx,cao+2.1,cz+.25);mDen.opacity=an*(1-x)*kep(1-giua)*.55;san.position.set(0,SAN,cz-60);khoi.position.set(0,SAN+.03,cz-14);mKhoi.uniforms.uCz.value=cam.position.z;mKhoi.uniforms.uAn.value=(1-w)*(1-x*.6);
     const bk=Math.min(6.2,dist*K*a*2*.88);ten.scale.setScalar(bk);tenSoi.scale.set(bk,-bk,bk);ten.position.set(0,rong?.1:.3,0);tenSoi.position.set(0,2*SAN-ten.position.y,0);
@@ -281,9 +245,9 @@ void main(){vec2 p=vW*vec2(.24,.17);float t=uT*.06;
     els.forEach((el,j)=>{const ch=el.lastElementChild;
       if(TT.tuong){const m=mon[ds[j].id],o=[];for(const i of[-1,1])for(const k of[-1,1]){q.set(i*m.w/2,k*m.h/2,0);m.m.localToWorld(q).project(cam);o.push([(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight])}
         const l=Math.min(...o.map(v=>v[0])),t=Math.min(...o.map(v=>v[1]));el.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(...o.map(v=>v[0]))-l}px;height:${Math.max(...o.map(v=>v[1]))-t}px`;ch.style.opacity=mem(w*3-2)}
-      else{if(coTuong)el.style.cssText="";ch.style.opacity=kep(1.15-Math.abs(j+1-dich)*2.6)*mem(1-w*2)}});
+      else{if(coTuong)el.style.cssText="";ch.style.opacity=kep(1.15-Math.abs(j+DAU-dich)*2.6)*mem(1-w*2)}});
     coTuong=TT.tuong;$("#vao").style.opacity=kep(1-dich*4);
-    if(dangMo){const chieu=(x,y)=>{q.set(x*M.w,y*M.h,.05);M.m.localToWorld(q).project(cam);return[(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]},le=[LE/M.w/M.m.scale.x,LE/M.h/M.m.scale.y],g=[chieu(-.5-le[0],.5+le[1]),chieu(.5+le[0],-.5-le[1])];
+    if(dangMo){const chieu=(x,y)=>{q.set(x*M.w,y*M.h,.05);M.m.localToWorld(q).project(cam);return[(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]},g=[chieu(-.5,.5),chieu(.5,-.5)];
       if(M.g.visible)xepMuiTen(M.t.tiet.map(c=>chieu(c.x/100-.5,.5-c.y/100)),[g[0][0],g[0][1],g[1][0],g[1][1]])}
   });
 })().catch(e=>console.warn(e)).then(async()=>{ // bản phẳng: chờ ảnh giải mã xong rồi mở
